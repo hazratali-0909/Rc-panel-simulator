@@ -1,0 +1,634 @@
+{
+ "_note": "Component data for the Refer System 2.0 simulation. 'src' = assumed until you enter datasheet values (then set src to the datasheet name).",
+ "mains": {
+  "label": "Mains supply",
+  "V_nom": {
+   "v": 230,
+   "unit": "V",
+   "src": "assumed"
+  },
+  "R_source": {
+   "v": 0.3,
+   "unit": "ohm",
+   "src": "assumed",
+   "help": "Grid + cable source resistance"
+  }
+ },
+ "Q1": {
+  "label": "MCB Q1 (mains) - BB20400C, 2 pole 40 A C curve 10 kA",
+  "In": {
+   "v": 40,
+   "unit": "A",
+   "src": "BB20400C datasheet (MCB DP 40A C-Curve)"
+  },
+  "curve_mult": {
+   "v": 7,
+   "unit": "x In",
+   "src": "C curve = 5-10 x In (BB20400C, IS/IEC 60898-1); 7 used",
+   "help": "Magnetic (instant) trip at this multiple of In"
+  },
+  "Icn_kA": {
+   "v": 10,
+   "unit": "kA",
+   "src": "BB20400C datasheet: 10 kA IS/IEC 60898-1 (15 kA IEC 60947-2)"
+  }
+ },
+ "Q2": {
+  "label": "MCB Q2 (L bus) - Lauritz Knudsen BA40250C, C curve",
+  "In": {
+   "v": 25,
+   "unit": "A",
+   "src": "LK BA40250C datasheet"
+  },
+  "curve_mult": {
+   "v": 7,
+   "unit": "x In",
+   "src": "C curve = 5-10 x In (BA40250C); 7 used",
+   "help": "Magnetic (instant) trip at this multiple of In"
+  },
+  "Icn_kA": {
+   "v": 6,
+   "unit": "kA",
+   "src": "LK BA40250C datasheet"
+  }
+ },
+ "K0": {
+  "label": "Contactor K0 12 MNX (mains present -> DI1)",
+  "pickup_V": {
+   "v": 156,
+   "unit": "V",
+   "src": "assumed same MNX coil % as 25 A datasheet (65 % of 240 V)"
+  },
+  "dropout_V": {
+   "v": 120,
+   "unit": "V",
+   "src": "assumed same MNX coil % as 25 A datasheet (50 % of 240 V)"
+  }
+ },
+ "inverter": {
+  "label": "External inverter UPS JM SW 8000+ (MTK34I8KS), 72 V DC bus -> 220 V AC",
+  "V_out": {
+   "v": 220,
+   "unit": "V",
+   "src": "datasheet (label: UPS JM SW 8000+, MTK34I8KS)"
+  },
+  "P_rated": {
+   "v": 7000,
+   "unit": "VA",
+   "src": "datasheet (label: UPS JM SW 8000+, MTK34I8KS)",
+   "help": "7000 VA / 5600 W continuous"
+  },
+  "P_surge": {
+   "v": 14000,
+   "unit": "VA",
+   "src": "bench test 7 Dec: ZB15KQE started on battery without inverter trip → at least ~13.5 kVA (LRA 58 A × 220 V + other loads). Real limit may be higher",
+   "help": "Lower bound from the bench test; ask the maker for the real value"
+  },
+  "surge_time": {
+   "v": 1,
+   "unit": "s",
+   "src": "bench test: covers a normal scroll start (0.1-0.5 s); longer surge not proven",
+   "help": "Proven only for a normal start; a stalled start lasting longer is not covered"
+  },
+  "V_batt_cutoff": {
+   "v": 60,
+   "unit": "V",
+   "src": "assumed",
+   "help": "Inverter stops below this battery voltage"
+  },
+  "efficiency": {
+   "v": 0.9,
+   "unit": "",
+   "src": "assumed"
+  },
+  "bypass_when_mains": {
+   "v": 1,
+   "unit": "0/1",
+   "src": "assumed",
+   "help": "1 = passes mains through when mains is present"
+  },
+  "P_W": {
+   "v": 5600,
+   "unit": "W",
+   "src": "datasheet (label: UPS JM SW 8000+, MTK34I8KS)"
+  },
+  "I_out": {
+   "v": 31.82,
+   "unit": "A",
+   "src": "datasheet (label: UPS JM SW 8000+, MTK34I8KS)",
+   "help": "Rated AC output current"
+  },
+  "I_in": {
+   "v": 41.3,
+   "unit": "A",
+   "src": "datasheet (label: UPS JM SW 8000+, MTK34I8KS)",
+   "help": "AC input current at 220 V (load pass-through + battery charging). Q1 is 32 A"
+  },
+  "V_dc": {
+   "v": 72,
+   "unit": "V",
+   "src": "datasheet (label: UPS JM SW 8000+, MTK34I8KS)",
+   "help": "DC bus (battery) nominal"
+  },
+  "I_dc": {
+   "v": 79,
+   "unit": "A",
+   "src": "datasheet (label: UPS JM SW 8000+, MTK34I8KS)",
+   "help": "DC bus current 79 +/- 3 A"
+  }
+ },
+ "li_batt": {
+  "label": "Li battery 72 V",
+  "V_full": {
+   "v": 82,
+   "unit": "V",
+   "src": "assumed"
+  },
+  "V_empty": {
+   "v": 64,
+   "unit": "V",
+   "src": "assumed"
+  },
+  "capacity_Ah": {
+   "v": 100,
+   "unit": "Ah",
+   "src": "assumed"
+  },
+  "R_internal": {
+   "v": 0.08,
+   "unit": "ohm",
+   "src": "assumed",
+   "help": "Causes voltage sag under compressor load"
+  }
+ },
+ "car_batt": {
+  "label": "Car battery 12 V",
+  "V": {
+   "v": 12.8,
+   "unit": "V",
+   "src": "assumed"
+  }
+ },
+ "vprd2m": {
+  "label": "Selec VPRD2M-CE voltage protection relay (-> DI3)",
+  "UV_trip": {
+   "v": 190,
+   "unit": "V",
+   "src": "panel setting? (VPRD2M range 127-219 V)"
+  },
+  "OV_trip": {
+   "v": 260,
+   "unit": "V",
+   "src": "panel setting? (VPRD2M range 242-288 V)"
+  },
+  "hyst": {
+   "v": 5,
+   "unit": "V",
+   "src": "assumed setting"
+  },
+  "trip_delay": {
+   "v": 2,
+   "unit": "s",
+   "src": "panel setting? (VPRD2M range 0-300 s)"
+  },
+  "recovery_delay": {
+   "v": 5,
+   "unit": "s",
+   "src": "panel setting? (VPRD2M range 0-300 s)"
+  },
+  "single_phase_mode": {
+   "v": 1,
+   "unit": "0/1",
+   "src": "W4: must be set on panel",
+   "help": "0 = 3-phase mode -> trips on phase failure (L2/L3 empty)"
+  },
+  "power_on_delay": {
+   "v": 5,
+   "unit": "s",
+   "src": "panel setting? (VPRD2M range 0.5-300 s)",
+   "help": "Delay after the relay gets supply before contact closes"
+  },
+  "V_operate_min": {
+   "v": 127,
+   "unit": "V",
+   "src": "Selec VPRD2M datasheet (127-288 V AC)",
+   "help": "Below this the relay is unpowered: contact open"
+  },
+  "contact_A": {
+   "v": 5,
+   "unit": "A",
+   "src": "Selec VPRD2M datasheet (5 A @ 250 V AC)"
+  }
+ },
+ "ctrl_supply": {
+  "label": "Control supply Hi-Link HLK-40M12 (wiring: 'DC-AC' box, 230 V AC -> 12 V DC 3.3 A)",
+  "V_in_min": {
+   "v": 90,
+   "unit": "V",
+   "src": "HLK-40M12 label 100-240 V AC (-10 %)"
+  },
+  "I_max": {
+   "v": 3.3,
+   "unit": "A",
+   "src": "HLK-40M12 label: 12 V 3.3 A 40 W"
+  },
+  "I_board": {
+   "v": 0.35,
+   "unit": "A",
+   "src": "assumed",
+   "help": "Main board + UI + modem average, without relay coils"
+  },
+  "I_relay_coil": {
+   "v": 0.017,
+   "unit": "A",
+   "src": "HF46F 12 V coil 200 mW"
+  },
+  "V_in_max": {
+   "v": 264,
+   "unit": "V",
+   "src": "HLK-40M12 label 240 V AC +10 %"
+  },
+  "efficiency": {
+   "v": 0.85,
+   "unit": "",
+   "src": "Hi-Link 40 W class typical"
+  }
+ },
+ "board_relay": {
+  "label": "Board relays R1-R9 (HF46F/12-HS1)",
+  "I_contact_max": {
+   "v": 5,
+   "unit": "A",
+   "src": "HF46F/12-HS1 datasheet"
+  },
+  "ac_in_fused": {
+   "v": 0,
+   "unit": "0/1",
+   "src": "W2: no fuse on AC IN"
+  },
+  "co_in_fed": {
+   "v": 0,
+   "unit": "0/1",
+   "src": "W1: CO IN not fed in wiring diagram"
+  }
+ },
+ "K1": {
+  "label": "Compressor contactor K1 - LK MNX 25 A (CS94110BOOO), coil 240 V (drawing says 32 MNX - confirm)",
+  "coil_VA_inrush": {
+   "v": 68,
+   "unit": "VA",
+   "src": "LK MNX 25 A datasheet (pickup 68 VA)"
+  },
+  "coil_VA_hold": {
+   "v": 11,
+   "unit": "VA",
+   "src": "LK MNX 25 A datasheet (holding 11 VA)"
+  },
+  "pickup_V": {
+   "v": 156,
+   "unit": "V",
+   "src": "MNX: pickup 65-120 % of 240 V -> worst case 156 V"
+  },
+  "dropout_V": {
+   "v": 120,
+   "unit": "V",
+   "src": "MNX: drop-out 35-50 % of 240 V -> worst case 120 V"
+  },
+  "I_AC3": {
+   "v": 25,
+   "unit": "A",
+   "src": "LK MNX 25 A datasheet (AC-3 25 A)",
+   "help": "Motor switching rating; compressor RLA must stay below this"
+  }
+ },
+ "compressor": {
+  "label": "Compressor 1 - Copeland Scroll ZB15KQE-PFJ-524 (2 HP, R404A, 220-240 V 1φ 50 Hz, run cap 40 µF)",
+  "V_nom": {
+   "v": 230,
+   "unit": "V",
+   "src": "assumed"
+  },
+  "RLA": {
+   "v": 8.0,
+   "unit": "A",
+   "src": "estimate: catalogue 1.5-1.8 kW input at -5 °C evap, 40-50 °C cond → about 1.65 kW / (230 V × 0.9) ≈ 8 A; nameplate max operating 12.8 A",
+   "help": "Normal running current used by the simulator"
+  },
+  "LRA": {
+   "v": 58,
+   "unit": "A",
+   "src": "nameplate LRA 53-58 A (50 Hz); Copeland catalogue 58 A (worst case used)"
+  },
+  "start_time": {
+   "v": 0.6,
+   "unit": "s",
+   "src": "assumed"
+  },
+  "V_min_start": {
+   "v": 196,
+   "unit": "V",
+   "src": "assumed 85 % Un"
+  },
+  "min_off_time": {
+   "v": 180,
+   "unit": "s",
+   "src": "assumed - typical 3 min pressure equalisation"
+  },
+  "max_starts_hour": {
+   "v": 10,
+   "unit": "/h",
+   "src": "assumed"
+  },
+  "pf": {
+   "v": 0.9,
+   "unit": "",
+   "src": "assumed"
+  },
+  "overload_trip_s": {
+   "v": 10,
+   "unit": "s",
+   "src": "assumed - internal protector at locked rotor"
+  },
+  "I_max_oper": {
+   "v": 12.8,
+   "unit": "A",
+   "src": "nameplate: I-oper max 12.80 A"
+  },
+  "MCC": {
+   "v": 18.5,
+   "unit": "A",
+   "src": "Copeland ZBKQ catalogue (KQE, PFJ): MCC 18.5 A, RLA 13.2 A"
+  },
+  "Q_kW": {
+   "v": 4.2,
+   "unit": "kW",
+   "src": "Copeland catalogue R404A 50 Hz: 4.6 kW at -5/40, 3.8 kW at -5/50 → about 4.2 kW at -5/45 °C (information only)"
+  },
+  "P_kW": {
+   "v": 1.65,
+   "unit": "kW",
+   "src": "Copeland catalogue: 1.5 kW at 40 °C, 1.8 kW at 50 °C condensing"
+  }
+ },
+ "cond_fan": {
+  "label": "Condenser fan 1 (R2) - HICOOL 4E-400S",
+  "I_run": {
+   "v": 0.82,
+   "unit": "A",
+   "src": "HICOOL 4E-400S datasheet"
+  },
+  "inrush_mult": {
+   "v": 3,
+   "unit": "x",
+   "src": "assumed (PSC fan start, not in datasheet)"
+  },
+  "P": {
+   "v": 180,
+   "unit": "W",
+   "src": "HICOOL 4E-400S datasheet"
+  },
+  "cap_uF": {
+   "v": 6,
+   "unit": "uF",
+   "src": "HICOOL 4E-400S datasheet"
+  }
+ },
+ "evap_fan": {
+  "label": "Evaporator fan (R3) - HICOOL 4E-400S?",
+  "I_run": {
+   "v": 0.82,
+   "unit": "A",
+   "src": "HICOOL 4E-400S datasheet - same fan as condenser? confirm"
+  },
+  "inrush_mult": {
+   "v": 3,
+   "unit": "x",
+   "src": "assumed (PSC fan start, not in datasheet)"
+  },
+  "P": {
+   "v": 180,
+   "unit": "W",
+   "src": "HICOOL 4E-400S datasheet - same fan as condenser? confirm"
+  },
+  "cap_uF": {
+   "v": 6,
+   "unit": "uF",
+   "src": "HICOOL 4E-400S datasheet - same fan as condenser? confirm"
+  }
+ },
+ "r4_load": {
+  "label": "R4 load (spare in drawing; firmware uses R4 in defrost)",
+  "I_run": {
+   "v": 0.0,
+   "unit": "A",
+   "src": "wiring diagram: spare"
+  },
+  "inrush_mult": {
+   "v": 1,
+   "unit": "x",
+   "src": ""
+  }
+ },
+ "sv": {
+  "label": "Solenoid valve coils SV5-SV8 (Danfoss BF230AS, 018F6251)",
+  "VA_inrush": {
+   "v": 44,
+   "unit": "VA",
+   "src": "assumed 2x hold (inrush not in datasheet)"
+  },
+  "VA_hold": {
+   "v": 22,
+   "unit": "VA",
+   "src": "Danfoss BF230AS datasheet (22 VA, 12 W)"
+  },
+  "W": {
+   "v": 12,
+   "unit": "W",
+   "src": "Danfoss BF230AS datasheet"
+  }
+ },
+ "chg_relay": {
+  "label": "Charging relay (R9 / CO)",
+  "I_run": {
+   "v": 0.05,
+   "unit": "A",
+   "src": "assumed"
+  }
+ },
+ "plant": {
+  "label": "Cabinet / refrigeration (approximate thermal model)",
+  "T_ambient": {
+   "v": 35,
+   "unit": "C",
+   "src": "assumed"
+  },
+  "room_tau_h": {
+   "v": 3.0,
+   "unit": "h",
+   "src": "assumed",
+   "help": "How fast the room warms with nothing running"
+  },
+  "room_cool_rate": {
+   "v": 0.6,
+   "unit": "C/min",
+   "src": "assumed",
+   "help": "Room cooling speed in D_Cooling at full power"
+  },
+  "door_heat_rate": {
+   "v": 1.5,
+   "unit": "C/min",
+   "src": "assumed"
+  },
+  "tank_charge_rate": {
+   "v": 0.25,
+   "unit": "C/min",
+   "src": "assumed"
+  },
+  "tank_use_rate": {
+   "v": 0.15,
+   "unit": "C/min",
+   "src": "assumed",
+   "help": "Tank warming while it cools the room"
+  },
+  "evap_frost_per_h": {
+   "v": 1.0,
+   "unit": "/h",
+   "src": "assumed",
+   "help": "Evaporator gets colder as ice builds"
+  },
+  "HP_cutout_bar": {
+   "v": 22,
+   "unit": "bar",
+   "src": "assumed PS1 setting"
+  },
+  "HP_reset_bar": {
+   "v": 17,
+   "unit": "bar",
+   "src": "assumed PS1 setting"
+  },
+  "start_dp_max": {
+   "v": 6,
+   "unit": "bar",
+   "src": "assumed - PSC compressor without start kit needs equalised pressure",
+   "help": "Compressor stalls if it starts with more pressure difference than this"
+  }
+ },
+ "_datasheets": [
+  {
+   "item": "MCB Q1 (mains, replaces 32 A 2P)",
+   "model": "BB20400C - MCB DP 40A C-Curve 10kA",
+   "specs": "2 pole, 40 A, C curve, 240 V AC 50/60 Hz, 10 kA (IS/IEC 60898-1) / 15 kA (IEC 60947-2), Uimp 4 kV, Ui 500 V, terminals 35 mm² rigid / 25 mm² flexible, 4 Nm, -25 to 70 °C, IP20, 10,000 electrical / 1,00,000 mechanical cycles, 2 module (35 mm)",
+   "used": "Q1.In, Q1.curve_mult, Q1.Icn_kA, MCB Q1",
+   "file": "datasheets/BB20400C_MCB_DP_40A_C-Curve_10kA.pdf"
+  },
+  {
+   "item": "Compressor 1 (nameplate 7 Dec + Copeland catalogue)",
+   "model": "Copeland Scroll ZB15KQE-PFJ-524, serial 25B9081JT",
+   "specs": "1φ 220-240 V 50 Hz (265 V 60 Hz), 5.92 m³/h at 2900 rpm, LRA 53-58 A, I-oper max 12.80 A, run capacitor 40 µF 370/440 V, POE oil 1.30 L, max operating pressure H/L 28.8 / 21.0 bar, IP21, thermally protected. Catalogue (KQE PFJ): RLA 13.2 A, MCC 18.5 A; R404A 50 Hz 3.8 kW / 1.5 kW at -10/40, 4.6 / 1.5 at -5/40, 3.2 / 1.8 at -10/50, 3.8 / 1.8 at -5/50",
+   "used": "compressor.LRA, RLA, I_max_oper, MCC"
+  },
+  {
+   "item": "AC-DC converter (photo 7 Dec, same on Refer and BMC)",
+   "model": "Hi-Link HLK-40M12",
+   "specs": "Input 100-240 V AC 1 A 50-60 Hz; output 12 V DC 3.3 A, 40 W",
+   "used": "ctrl_supply.*"
+  },
+  {
+   "item": "Solenoid coil (SV5-SV8)",
+   "model": "Danfoss BF230AS, code 018F6251",
+   "specs": "220-230 V AC 50 Hz, 12 W, 22 VA, continuous, IP67, class H",
+   "used": "sv.VA_hold, sv.W"
+  },
+  {
+   "item": "Axial fan (condenser; evaporator?)",
+   "model": "HICOOL 4E-400S, 400 mm, 4 pole",
+   "specs": "230 V 50 Hz, 0.82 A, 180 W, 1380 rpm, 4000 m3/h, cap 6 uF",
+   "used": "cond_fan, evap_fan"
+  },
+  {
+   "item": "MCB Q2",
+   "model": "Lauritz Knudsen Tripper BA40250C, 4P",
+   "specs": "25 A, C curve, 240/415 V, 6 kA",
+   "used": "Q2.In, Q2.curve_mult"
+  },
+  {
+   "item": "Contactor K1 (and K0 coil %)",
+   "model": "Lauritz Knudsen MNX 25 A, CS94110BOOO",
+   "specs": "AC-3 25 A, AC-1 45 A, coil 240 V, pickup 65-120 % Uc, drop-out 35-50 % Uc, 68 VA pickup / 11 VA hold",
+   "used": "K1.*, K0 pickup/dropout"
+  },
+  {
+   "item": "Voltage protection relay",
+   "model": "Selec VPRD2M-CE",
+   "specs": "1-ph 2-wire / 3-ph 4-wire, 127-288 V, UV 127-219 V, OV 242-288 V, delays 0-300 s, power-on 0.5-300 s, 2 C/O 5 A",
+   "used": "vprd2m.*"
+  },
+  {
+   "item": "72 V / 12 V voltage sense",
+   "model": "RC_Main_Board_V3 p9: R903 330k / R904 10k, R901 470k / R902 100k",
+   "specs": "Firmware: V = raw x 3.3 / 4095 x 34 (72 V) or x 5.7 (12 V); ADC full scale 3.3 V -> 72 V input max ~112 V",
+   "used": "dc_sense.*"
+  },
+  {
+   "item": "External inverter / UPS",
+   "model": "UPS JM SW 8000+, model MTK34I8KS (Made in India)",
+   "specs": "In 220 V 41.3 A AC 50 Hz 1 ph; Out 220 V 31.82 A AC 50 Hz 1 ph; 7000 VA / 5600 W; DC bus 72 V DC, 79 +/- 3 A. Surge/overload rating and battery cut-off not on label",
+   "used": "inverter.*"
+  }
+ ],
+ "_pending": [
+  "Inverter surge/overload rating + low-battery cut-off + charger current (label has no values)",
+  "Li battery 72 V (capacity, internal resistance)",
+  "Contactor K0 12 MNX",
+  "Pressure switch PS1 (cut-out / reset)",
+  "Pressure sensors 1 and 2 (range, supply voltage)",
+  "Temperature sensors S1-S5",
+  "Door switch",
+  "Chg relay",
+  "VPRD2M panel settings (UV, OV, delays)"
+ ],
+ "dc_sense": {
+  "label": "DC voltage sense on main board (schematic p9) + optional external resistor on 72V terminal",
+  "R903": {
+   "v": 330,
+   "unit": "kohm",
+   "src": "schematic p9 (72 V divider top)"
+  },
+  "R904": {
+   "v": 10,
+   "unit": "kohm",
+   "src": "schematic p9 (72 V divider bottom)"
+  },
+  "R901": {
+   "v": 470,
+   "unit": "kohm",
+   "src": "schematic p9 (12 V divider top)"
+  },
+  "R902": {
+   "v": 100,
+   "unit": "kohm",
+   "src": "schematic p9 (12 V divider bottom)"
+  },
+  "fw_factor_72": {
+   "v": 34,
+   "unit": "x",
+   "src": "firmware P2C34 GetDCVoltage uses 34",
+   "help": "Test only: the simulator patches this number into the running firmware, to try a firmware change before you make it"
+  },
+  "adc_vref": {
+   "v": 3.3,
+   "unit": "V",
+   "src": "firmware P2C34 (3.3/4095)"
+  },
+  "pin_clamp": {
+   "v": 3.6,
+   "unit": "V",
+   "src": "STM32G071: pin protection diode to VDDA (~3.3 V + 0.3 V)"
+  },
+  "inj_max_mA": {
+   "v": 5,
+   "unit": "mA",
+   "src": "STM32G071 datasheet: injected current per pin +/-5 mA"
+  }
+ }
+}

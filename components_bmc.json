@@ -1,0 +1,490 @@
+{
+ "mains": {
+  "label": "Mains supply 3-phase R Y B N",
+  "V_phase": {
+   "v": 230,
+   "unit": "V",
+   "src": "assumed (400 V line-line)"
+  },
+  "R_source": {
+   "v": 0.15,
+   "unit": "ohm",
+   "src": "assumed",
+   "help": "Grid + cable source resistance per phase"
+  }
+ },
+ "vprd2m": {
+  "label": "Selec VPRD2M-CE phase protection (contact 15-18 -> K0 coil, 25-28 -> DI1 + DI3)",
+  "UV_trip": {
+   "v": 190,
+   "unit": "V",
+   "src": "panel setting? (VPRD2M range 127-219 V)"
+  },
+  "OV_trip": {
+   "v": 260,
+   "unit": "V",
+   "src": "panel setting? (VPRD2M range 242-288 V)"
+  },
+  "hyst": {
+   "v": 5,
+   "unit": "V",
+   "src": "assumed setting"
+  },
+  "trip_delay": {
+   "v": 2,
+   "unit": "s",
+   "src": "panel setting? (0-300 s)"
+  },
+  "recovery_delay": {
+   "v": 5,
+   "unit": "s",
+   "src": "panel setting? (0-300 s)"
+  },
+  "power_on_delay": {
+   "v": 5,
+   "unit": "s",
+   "src": "panel setting? (0-300 s)"
+  },
+  "V_operate_min": {
+   "v": 127,
+   "unit": "V",
+   "src": "Selec VPRD2M datasheet (127-288 V)"
+  }
+ },
+ "K0": {
+  "label": "Main contactor K0 - 25 MNX (coil 240 V via VPRD2M 15-18)",
+  "pickup_V": {
+   "v": 156,
+   "unit": "V",
+   "src": "MNX: pickup 65-120 % of 240 V"
+  },
+  "dropout_V": {
+   "v": 120,
+   "unit": "V",
+   "src": "MNX: drop-out 35-50 % of 240 V"
+  },
+  "coil_VA_hold": {
+   "v": 11,
+   "unit": "VA",
+   "src": "LK MNX datasheet (holding 11 VA)"
+  }
+ },
+ "inverter": {
+  "label": "Inverter 3-phase - REQUIRED spec for this panel (15 kVA, 72 V LFP). Fitted now: USWE10K72P33T1LFPCAN 10 kVA",
+  "V_out": {
+   "v": 230,
+   "unit": "V",
+   "src": "nameplate: 400 V AC 3-phase out (230 V phase)"
+  },
+  "P_rated": {
+   "v": 15000,
+   "unit": "VA",
+   "src": "REQUIRED spec (not from maker): 15 kVA 3-phase so both compressors can run on battery",
+   "help": "Continuous output"
+  },
+  "P_surge": {
+   "v": 35000,
+   "unit": "VA",
+   "src": "REQUIRED spec (not from maker): 50 A per phase (230 % of 21.7 A) for 2 s: covers comp 2 starting while comp 1 runs (48 A)",
+   "help": "Surge per phase = I_phase_max × P_surge / P_rated"
+  },
+  "surge_time": {
+   "v": 2,
+   "unit": "s",
+   "src": "REQUIRED spec (not from maker): scroll start 0.1-0.5 s, ≥ 1 s needed, 2 s with margin"
+  },
+  "bypass_when_mains": {
+   "v": 1,
+   "unit": "0/1",
+   "src": "assumed: passes mains through when K0 is closed"
+  },
+  "efficiency": {
+   "v": 0.9,
+   "unit": "",
+   "src": "assumed"
+  },
+  "I_phase_max": {
+   "v": 21.7,
+   "unit": "A",
+   "src": "REQUIRED spec (not from maker): ≥ 18 A per phase continuous (2 × 7.15 A compressor max + 3.5 A loads); 15 kVA / 3 / 230 V = 21.7 A",
+   "help": "Continuous output current per phase. Above this for longer than surge_time = overload trip"
+  },
+  "I_in_phase": {
+   "v": 25,
+   "unit": "A",
+   "src": "REQUIRED spec (not from maker): input ≥ 25 A per phase (load up to 17.8 A + charger); upstream breaker 32 A"
+  },
+  "V_dc": {
+   "v": 72,
+   "unit": "V",
+   "src": "nameplate: unit 72 V DC (LFP battery, CAN BMS)"
+  },
+  "transfer_ms": {
+   "v": 10,
+   "unit": "ms",
+   "src": "REQUIRED spec (not from maker): ≤ 10 ms so K1/K2 and the 12 V converter ride through (online UPS = 0 ms)",
+   "help": "Mains → battery changeover time. Longer: contactors drop out, compressors restart against pressure"
+  },
+  "charger_A_dc": {
+   "v": 20,
+   "unit": "A",
+   "src": "REQUIRED spec (not from maker): 20 A DC (≈1.6 kW); input stays ≤ 25 A per phase with both compressors running",
+   "help": "Recharge time = battery Ah / this current"
+  }
+ },
+ "Q25": {
+  "label": "MCB 25 A 4-pole (compressor + controller supply) - LK BA40250C?",
+  "In": {
+   "v": 25,
+   "unit": "A",
+   "src": "LK BA40250C datasheet (same 4P 25 A MCB as Refer Q2?)"
+  },
+  "curve_mult": {
+   "v": 7,
+   "unit": "x In",
+   "src": "C curve 5-10 x In; 7 used"
+  }
+ },
+ "mcb5": {
+  "label": "MCB 5 A with auxiliary contact -> DI2 (\"protection chain status\")",
+  "In": {
+   "v": 5,
+   "unit": "A",
+   "src": "drawing"
+  },
+  "aux_to_DI2": {
+   "v": 1,
+   "unit": "0/1",
+   "src": "drawing (read from crossing lines - verify)"
+  }
+ },
+ "K1": {
+  "label": "Compressor 1 contactor K1 - 18 MNX, coil 240 V (R1)",
+  "coil_VA_inrush": {
+   "v": 68,
+   "unit": "VA",
+   "src": "LK MNX datasheet (25 A size; 18 A assumed same)"
+  },
+  "coil_VA_hold": {
+   "v": 11,
+   "unit": "VA",
+   "src": "LK MNX datasheet"
+  },
+  "pickup_V": {
+   "v": 156,
+   "unit": "V",
+   "src": "MNX: 65 % of 240 V"
+  },
+  "dropout_V": {
+   "v": 120,
+   "unit": "V",
+   "src": "MNX: 50 % of 240 V"
+  },
+  "I_AC3": {
+   "v": 18,
+   "unit": "A",
+   "src": "18 MNX = 18 A AC-3"
+  }
+ },
+ "K2": {
+  "label": "Compressor 2 contactor K2 - 18 MNX, coil 240 V (R3)",
+  "coil_VA_inrush": {
+   "v": 68,
+   "unit": "VA",
+   "src": "LK MNX datasheet (25 A size; 18 A assumed same)"
+  },
+  "coil_VA_hold": {
+   "v": 11,
+   "unit": "VA",
+   "src": "LK MNX datasheet"
+  },
+  "pickup_V": {
+   "v": 156,
+   "unit": "V",
+   "src": "MNX: 65 % of 240 V"
+  },
+  "dropout_V": {
+   "v": 120,
+   "unit": "V",
+   "src": "MNX: 50 % of 240 V"
+  },
+  "I_AC3": {
+   "v": 18,
+   "unit": "A",
+   "src": "18 MNX = 18 A AC-3"
+  }
+ },
+ "compressor": {
+  "label": "Compressors 1 and 2 - Copeland scroll ZB21KQE-TFD-524 (3 HP, R404A, 380-420 V 3φ 50 Hz)",
+  "RLA": {
+   "v": 4.9,
+   "unit": "A",
+   "src": "Copeland ZB21KQE-TFD datasheet: 4.90 A at -6.7/48.9 °C, 400 V",
+   "help": "Normal running current per phase used by the simulator"
+  },
+  "LRA": {
+   "v": 40,
+   "unit": "A",
+   "src": "nameplate LRA 36-40 A; Copeland catalogue 40 A (worst case used)"
+  },
+  "start_time": {
+   "v": 0.4,
+   "unit": "s",
+   "src": "assumed"
+  },
+  "V_min_start": {
+   "v": 195,
+   "unit": "V",
+   "src": "assumed 85 % of 230 V phase"
+  },
+  "min_off_time": {
+   "v": 180,
+   "unit": "s",
+   "src": "assumed 3 min equalisation"
+  },
+  "max_starts_hour": {
+   "v": 10,
+   "unit": "/h",
+   "src": "assumed"
+  },
+  "overload_trip_s": {
+   "v": 10,
+   "unit": "s",
+   "src": "assumed"
+  },
+  "Q_kW": {
+   "v": 5.3,
+   "unit": "kW",
+   "src": "Copeland ZB21KQE-TFD datasheet: 5300 W at -6.7/48.9 °C (R404A)"
+  },
+  "P_kW": {
+   "v": 2.74,
+   "unit": "kW",
+   "src": "Copeland ZB21KQE-TFD datasheet: 2740 W at -6.7/48.9 °C"
+  },
+  "start_dp_max": {
+   "v": 15,
+   "unit": "bar",
+   "src": "scroll 3-phase motor: starts against normal pressure difference (assumed limit 15 bar)",
+   "help": "Above this pressure difference at start the compressor stalls (single-phase PSC ~4 bar)"
+  },
+  "I_max_oper": {
+   "v": 7.15,
+   "unit": "A",
+   "src": "nameplate: I-oper max 7.15 A"
+  },
+  "MCC": {
+   "v": 10.3,
+   "unit": "A",
+   "src": "Copeland datasheet: MCC 10.3 A (RLA 7.4 A for contactor, 6.6 A for breaker/wire)"
+  }
+ },
+ "cond_fan": {
+  "label": "Condenser fans 1 (R2) and 2 (R4) - HICOOL 4E-400S",
+  "I_run": {
+   "v": 0.82,
+   "unit": "A",
+   "src": "nameplate: 230 V 50 Hz 0.82 A 110/180 W"
+  },
+  "inrush_mult": {
+   "v": 3,
+   "unit": "x",
+   "src": "assumed"
+  }
+ },
+ "agitator": {
+  "label": "Agitator motor (CO / R9, or AGT switch)",
+  "I_run": {
+   "v": 1.6,
+   "unit": "A",
+   "src": "assumed 0.25 kW single phase"
+  },
+  "inrush_mult": {
+   "v": 4,
+   "unit": "x",
+   "src": "assumed"
+  }
+ },
+ "sv": {
+  "label": "Solenoid valve coils SV5-SV8 - Danfoss BF230AS 018F6251",
+  "VA_inrush": {
+   "v": 44,
+   "unit": "VA",
+   "src": "assumed 2x hold"
+  },
+  "VA_hold": {
+   "v": 22,
+   "unit": "VA",
+   "src": "nameplate: 230 V 50 Hz 12 W 22 VA (220 V: 11 W 20 VA)"
+  }
+ },
+ "ctrl_supply": {
+  "label": "AC-DC converter Hi-Link HLK-40M12 (230 V AC -> 12 V DC 3.3 A)",
+  "V_in_min": {
+   "v": 90,
+   "unit": "V",
+   "src": "HLK-40M12 label 100-240 V AC (-10 %)"
+  },
+  "V_in_max": {
+   "v": 264,
+   "unit": "V",
+   "src": "HLK-40M12 label 240 V AC +10 %"
+  },
+  "I_max": {
+   "v": 3.3,
+   "unit": "A",
+   "src": "HLK-40M12 label: 12 V 3.3 A 40 W"
+  },
+  "I_board": {
+   "v": 0.25,
+   "unit": "A",
+   "src": "assumed main + UI board, no modem"
+  },
+  "I_relay_coil": {
+   "v": 0.017,
+   "unit": "A",
+   "src": "HF46F 12 V coil 200 mW"
+  },
+  "efficiency": {
+   "v": 0.85,
+   "unit": "",
+   "src": "Hi-Link 40 W class typical"
+  }
+ },
+ "board_relay": {
+  "label": "Board relays R1-R9 (HF46F/12-HS1)",
+  "I_contact_max": {
+   "v": 5,
+   "unit": "A",
+   "src": "HF46F/12-HS1 datasheet"
+  },
+  "ac_in_fused": {
+   "v": 0,
+   "unit": "0/1",
+   "src": "drawing: AC IN from the 25 A MCB, no own fuse"
+  }
+ },
+ "milk": {
+  "label": "Milk tank (approximate thermal model)",
+  "volume_L": {
+   "v": 500,
+   "unit": "L",
+   "src": "assumed BMC size"
+  },
+  "T_fill": {
+   "v": 35,
+   "unit": "C",
+   "src": "fresh milk temperature"
+  },
+  "UA_W_K": {
+   "v": 15,
+   "unit": "W/K",
+   "src": "assumed insulated tank"
+  },
+  "agitate_eff": {
+   "v": 0.3,
+   "unit": "",
+   "src": "assumed: cooling without agitator works at this fraction"
+  }
+ },
+ "storage": {
+  "label": "Thermal storage (ice bank, approximate)",
+  "mass_kg": {
+   "v": 300,
+   "unit": "kg",
+   "src": "assumed water/ice mass"
+  },
+  "UA_W_K": {
+   "v": 10,
+   "unit": "W/K",
+   "src": "assumed"
+  },
+  "cond_gain": {
+   "v": 1.35,
+   "unit": "",
+   "src": "heat into storage per kW of cooling when it is used as condenser (Cooling scenario)"
+  },
+  "charge_frac": {
+   "v": 0.7,
+   "unit": "",
+   "src": "compressor capacity while charging at low temperature"
+  }
+ },
+ "plant": {
+  "label": "Refrigeration (approximate)",
+  "T_ambient": {
+   "v": 32,
+   "unit": "C",
+   "src": "assumed"
+  },
+  "HP_cutout_bar": {
+   "v": 25,
+   "unit": "bar",
+   "src": "assumed PS1/PS2 setting"
+  },
+  "HP_reset_bar": {
+   "v": 19,
+   "unit": "bar",
+   "src": "assumed"
+  },
+  "P_per_C": {
+   "v": 0.35,
+   "unit": "bar/C",
+   "src": "condensing pressure ~ 6 + 0.35 x Tcond (approx.)"
+  }
+ },
+ "_datasheets": [
+  {
+   "item": "Compressor 1 and 2 (nameplate 7 Dec + Copeland catalogue)",
+   "model": "Copeland Scroll ZB21KQE-TFD-524, serial 26E7662DT",
+   "specs": "R404A (also R507/R134a/R407C), 3 HP, 8.6 m³/h, POE oil 1 L, 380-420 V 3φ 50 Hz, 2900 rpm, internal motor protection (TFD). Nameplate: LRA 36-40 A, max operating 7.15 A. Datasheet: 5.3 kW / 2.74 kW / 4.9 A at -6.7/48.9 °C; 7.55 kW / 3.06 kW / 5.3 A at 7.2/54.4 °C; MCC 10.3 A, RLA 7.4 A (contactor), 6.6 A (breaker and wire); net 27.2 kg",
+   "used": "compressor.LRA, RLA, I_max_oper, MCC, Q_kW, P_kW"
+  },
+  {
+   "item": "Inverter / UPS (nameplate 7 Dec)",
+   "model": "USWE10K72P33T1LFPCAN, SL 25J003",
+   "specs": "In 400 V AC 3φ 15 A/phase 50 Hz; Out 400 V AC 3φ 11.5 A/phase 50 Hz; 10 kVA / 8000 W, PF 0.8; 72 V DC (LFP, CAN). Surge rating, transfer time and charger current not on label",
+   "used": "inverter.P_rated, inverter.I_phase_max, inverter.V_dc"
+  },
+  {
+   "item": "Solenoid coil (SV5-SV8) (nameplate 7 Dec)",
+   "model": "Danfoss BF230AS, spare part 018F6251",
+   "specs": "230 V 50 Hz 12 W 22 VA; 220 V 50 Hz 11 W 20 VA; ambient -40 to 80 °C",
+   "used": "sv.VA_hold"
+  },
+  {
+   "item": "Condenser fan (nameplate 7 Dec)",
+   "model": "HICOOL 4E-400S, H4E400SBG47TB",
+   "specs": "Axial 230 V 50 Hz 0.82 A, 110/180 W, 1380 rpm, run cap 6 µF / 450 V, insulation class F",
+   "used": "cond_fan.I_run"
+  },
+  {
+   "item": "AC-DC converter (photo 7 Dec)",
+   "model": "Hi-Link HLK-40M12",
+   "specs": "Input 100-240 V AC 1 A 50-60 Hz; output 12 V DC 3.3 A, 40 W",
+   "used": "ctrl_supply.*"
+  },
+  {
+   "item": "MCB Q2",
+   "model": "Lauritz Knudsen Tripper BA40250C, 4P",
+   "specs": "25 A, C curve, 240/415 V, 6 kA",
+   "used": "Q2.In, Q2.curve_mult"
+  },
+  {
+   "item": "Contactor K1 (and K0 coil %)",
+   "model": "Lauritz Knudsen MNX 25 A, CS94110BOOO",
+   "specs": "AC-3 25 A, AC-1 45 A, coil 240 V, pickup 65-120 % Uc, drop-out 35-50 % Uc, 68 VA pickup / 11 VA hold",
+   "used": "K1.*, K0 pickup/dropout"
+  }
+ ],
+ "_pending": [
+  "Inverter: buy / confirm a unit meeting the REQUIRED spec: 15 kVA 3φ, ≥ 21.7 A/phase continuous, 50 A/phase surge for 2 s, transfer ≤ 10 ms, charger 20 A, input ≥ 25 A/phase",
+  "MCB 5 A: which circuit it protects",
+  "Agitator motor rating",
+  "Ice bank / thermal storage size",
+  "Milk tank size",
+  "PS1/PS2 settings",
+  "Pressure sensor range",
+  "K0/K1/K2 18 and 25 MNX datasheets"
+ ]
+}

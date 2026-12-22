@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RC Panel Simulator · New panel request</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0f3,#0f1318);--card:light-dark(#fff,#171c23);--ink:light-dark(#18202b,#e6eaf0);--mute:light-dark(#5f6b7a,#9aa6b5);
+--line:light-dark(#dde1e7,#2a313b);--acc:light-dark(#1d5bbf,#6aa1ff);--accbg:light-dark(#eaf1fc,#16243a);--ok:light-dark(#17803d,#4ccb7a);--okbg:light-dark(#e5f4ea,#13281b);
+--wr:light-dark(#a86a06,#f2b347);--wrbg:light-dark(#fcf1dc,#2c2413);--bad:light-dark(#bf2f24,#ff7b6e);--badbg:light-dark(#fbe7e4,#311815);--head:#101826}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--head);color:#fff;padding:12px max(2vw,14px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:17px}header .sub{color:#9fb0c8;font-size:12.5px}.sp{flex:1}
+header select{background:#243149;border:1px solid #344462;color:#fff;border-radius:8px;padding:8px;min-height:40px;max-width:240px}
+main{padding:14px max(2vw,14px);max-width:1200px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 4px}.mute{color:var(--mute);font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 14px;margin-top:10px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mute)}
+input[type=text],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink);width:100%}
+textarea{min-height:90px;resize:vertical}
+table{border-collapse:collapse;width:100%;margin-top:8px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}th{font-size:12px;color:var(--mute);font-weight:600}
+td input,td select{width:100%}td.k{white-space:nowrap;font-weight:600;width:70px}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;min-height:38px}
+.btn.gh{background:transparent;color:var(--acc)}.btn.sm{padding:4px 10px;min-height:30px;font-size:13px}.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.wr{background:var(--wrbg);color:var(--wr)}.chip.bad{background:var(--badbg);color:var(--bad)}.chip.ac{background:var(--accbg);color:var(--acc)}
+.files{list-style:none;padding:0;margin:8px 0 0}.files li{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--line)}
+.upl{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.note{background:var(--accbg);border-radius:10px;padding:10px 12px;margin-top:8px}
+.req{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.req b{min-width:160px}
+.sticky{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-radius:12px;box-shadow:0 -6px 18px rgba(0,0,0,.08)}
+.scroll{overflow-x:auto}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f172a"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head>
+<body>
+<header>
+ <div><h1>RC Panel Simulator · Request a new panel</h1>
+  <div class="sub">Same board (RC_Main_Board_V3 + RC_UI_Board_V2), new wiring and firmware: fill in, upload, submit, then tell Claude in chat</div></div>
+ <div class="sp"></div>
+ <select id="panelSel" aria-label="Panel"><option value="index.html">Panel: Refer System 2.0</option><option value="bmc.html">Panel: BMC · 2 compressor</option><option value="newpanel.html">+ New panel request</option></select>
+</header>
+<main>
+ <div class="card">
+  <h2>How it works</h2>
+  <div class="mute">1. Fill in what you know (empty fields are fine; Claude marks those values as assumed). 2. Upload the wiring diagram, piping diagram and nameplates/datasheets. 3. Check both firmware .elf files below. 4. Press <b>Submit</b>. 5. In the Claude chat, write: <b>"New panel request &lt;panel name&gt; is ready"</b> and attach the two .elf files. Claude reads this request and adds the panel to the simulator (wiring view, model, faults, report).</div>
+  <div class="note" id="dbNote">Connecting to the shared request store…</div>
+ </div>
+
+ <div class="card">
+  <h2>Requests</h2>
+  <div id="reqList" class="mute">Loading…</div>
+  <div class="row"><button class="btn gh sm" id="newReq">+ Start a new request</button></div>
+ </div>
+
+ <form id="form" autocomplete="off" onsubmit="return false">
+ <div class="card">
+  <h2>1 · Panel</h2>
+  <div class="grid">
+   <label class="f">Panel name (shown on the start screen) *<input type="text" id="p_name" maxlength="60" placeholder="e.g. Cold room 2 compressor"></label>
+   <label class="f">Your name<input type="text" id="p_by" maxlength="60" placeholder="who to ask"></label>
+   <label class="f">Supply<select id="p_phase"><option value="">–</option><option>1-phase 230 V</option><option>3-phase 400 V</option><option>DC only</option></select></label>
+   <label class="f">Battery / inverter<input type="text" id="p_batt" maxlength="120" placeholder="e.g. 72 V LFP + 10 kVA inverter, or none"></label>
+  </div>
+  <label class="f" style="margin-top:10px">What the machine is and does<textarea id="p_desc" maxlength="2000" placeholder="e.g. Milk chiller with ice bank, 2 scroll compressors, agitator; cools 500 L milk to 4 °C"></textarea></label>
+ </div>
+
+ <div class="card">
+  <h2>2 · Drawings and datasheets</h2>
+  <div class="mute">PDF or photo (JPG/PNG). Max 32 MB each. Word/Excel files: save as PDF first.</div>
+  <div id="upNote" class="mute"></div>
+  <div class="grid">
+   <div><b>Wiring diagram *</b><div class="row"><label class="btn gh sm upl">⬆ Upload<input type="file" data-up="wiring" accept=".pdf,image/*" hidden></label></div><ul class="files" id="f_wiring"></ul></div>
+   <div><b>Refrigeration / piping diagram</b><div class="row"><label class="btn gh sm upl">⬆ Upload<input type="file" data-up="piping" accept=".pdf,image/*" hidden></label></div><ul class="files" id="f_piping"></ul></div>
+   <div><b>Nameplates / datasheets</b> <span class="mute">(compressor, inverter, MCB, contactor, fans, valves, battery…)</span><div class="row"><label class="btn gh sm upl">⬆ Upload (several)<input type="file" data-up="datasheets" accept=".pdf,image/*" multiple hidden></label></div><ul class="files" id="f_datasheets"></ul></div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>3 · Firmware check</h2>
+  <div class="mute">Pick the .elf files from STM32CubeIDE. They are checked here in your browser (not uploaded): the simulator needs certain function names inside. Then attach the same two files in the Claude chat.</div>
+  <div class="grid">
+   <div><b>Main board .elf</b><div class="row"><label class="btn gh sm upl">Choose file<input type="file" data-elf="main" accept=".elf" hidden></label></div><div id="e_main" class="mute">not checked</div></div>
+   <div><b>UI board .elf</b><div class="row"><label class="btn gh sm upl">Choose file<input type="file" data-elf="ui" accept=".elf" hidden></label></div><div id="e_ui" class="mute">not checked</div></div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>4 · Relay outputs</h2>
+  <div class="mute">What each board relay switches. Leave unused ones empty.</div>
+  <div class="scroll"><table><thead><tr><th>Relay</th><th>Load (what it switches)</th><th>Rating / model</th><th>Note</th></tr></thead><tbody id="t_relay"></tbody></table></div>
+ </div>
+
+ <div class="card">
+  <h2>5 · Digital inputs</h2>
+  <div class="mute">Each DI is a dry contact between the DI terminal and GND.</div>
+  <div class="scroll"><table><thead><tr><th>Input</th><th>Connected to</th><th>Normal (healthy) state</th><th>Fault when</th><th>Note</th></tr></thead><tbody id="t_di"></tbody></table></div>
+ </div>
+
+ <div class="card">
+  <h2>6 · Sensors and measurement terminals</h2>
+  <div class="scroll"><table><thead><tr><th>Input</th><th>Sensor / what is connected</th><th>Where it is fitted</th><th>Range / type</th></tr></thead><tbody id="t_an"></tbody></table></div>
+ </div>
+
+ <div class="card">
+  <h2>7 · Logic</h2>
+  <div class="grid">
+   <label class="f">Modes (scenarios): what each does and when it runs<textarea id="l_modes" maxlength="4000" placeholder="e.g. Cooling: R1 R3 R6 R9 when milk > SP1+DP1 and storage cold …"></textarea></label>
+   <label class="f">Setpoints (SP/DP/DT/TM …) and their meaning<textarea id="l_sp" maxlength="4000" placeholder="e.g. SP1 = milk target 3 °C, DP1 = 2 K differential …"></textarea></label>
+   <label class="f">Alarms / issues and what the firmware does<textarea id="l_iss" maxlength="4000" placeholder="e.g. Issue 1 = PS1 open → stop both compressors"></textarea></label>
+   <label class="f">Anything else Claude should know<textarea id="l_note" maxlength="4000"></textarea></label>
+  </div>
+ </div>
+ </form>
+
+ <div class="sticky">
+  <button class="btn gh" id="saveDraft">Save draft</button><button class="btn" id="submit">Submit request</button>
+  <button class="btn gh" id="copyJson" title="For the offline copy: paste this in the Claude chat">Copy as text</button>
+  <span id="msg" class="mute" role="status"></span>
+ </div>
+</main>
+<script src="config.js"></script><script src="vendor/supabase.js"></script><script src="sb.js"></script>
+<script src="armcpu.js"></script><script src="fwemu.js"></script><script src="uiemu.js"></script>
+<script>globalThis.PANEL = { page: "newpanel.html" };</script><script src="panelsel.js"></script>
+<script src="newpanel.js"></script>
+</body>
+</html>
