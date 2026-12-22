@@ -51,7 +51,7 @@ main{padding:14px max(2vw,14px);max-width:1760px;margin:auto}
  <select id="speed" aria-label="Speed"><option value="1">1× real time</option><option value="5">5×</option><option value="10" selected>10×</option><option value="30">30×</option><option value="60">60×</option><option value="0">Max</option></select>
  <button class="hb" id="stepbtn">+1 s</button><button class="hb" id="resetbtn">Reset</button><button class="hb" id="brkbtn">Reset MCB</button>
  <span class="sub" id="ratio"></span>
- <select id="panelSel" aria-label="Panel"><option value="index.html">Panel: Refer System 2.0</option><option value="bmc.html">Panel: BMC · 2 compressor</option><option value="newpanel.html">+ New panel request</option></select>
+ <select id="panelSel" aria-label="Panel"><option value="index.html">Panel: Refer System 2.0</option><option value="bmc.html">Panel: BMC · 2 compressor</option><option value="newpanel.html">+ Add new panel</option></select>
 </header>
 <nav id="nav">
  <button class="on" data-tab="wiring">Wiring view</button><button data-tab="live">Panels</button><button data-tab="report">Fault report</button><button data-tab="lab">Test lab</button><button data-tab="debug">Debug</button>
@@ -61,7 +61,7 @@ main{padding:14px max(2vw,14px);max-width:1760px;margin:auto}
  <h2 id="chT1">RC Panel Simulator: which panel do you want to simulate?</h2><div class="mute">Same controller board (RC_Main_Board_V3 + RC_UI_Board_V2), different wiring and firmware. You can switch later from the Panel menu at the top.</div>
  <div class="opts"><button data-go="index.html"><b>Refer System 2.0</b><span>Single phase, 1 compressor, 72 V Li battery + inverter · firmware P2C34 + RC_UI_U3 · wiring Rev C</span></button>
  <button data-go="bmc.html"><b>BMC · 2 compressor</b><span>3-phase bulk milk cooler with ice bank, agitator, external 3φ inverter · firmware R3_NO_IOT_USB_V6 + UI USB_SYNC_V6 · wiring MR-2C-WD-01 Rev B</span></button>
- <button data-go="newpanel.html"><b>+ New panel</b><span>Same board, different wiring and firmware: send the drawings, datasheets and details to Claude so the panel can be added here</span></button></div>
+ <button data-go="newpanel.html"><b>+ Add new panel</b><span>Same board, your own wiring and firmware: fill a form (relays, inputs, sensors, supply), upload the .elf and simulate it. Your saved panels are listed there too.</span></button></div>
 </div></div>
 <main>
 <div id="load">Loading firmware and data… <b id="loadmsg"></b></div>
@@ -282,6 +282,7 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
 <section id="tab-help" class="hidden"><div class="card help">
  <h2>What this simulator does</h2>
  <ul>
+  <li><b>+ Add new panel (Panel builder):</b> describe another panel on the same RC main + UI board (what each relay switches, what each DI is, where the sensors are, supply, inverter, battery), upload its .elf and open it in a simulator with Wiring view, Panels, Fault report, Test lab and Debug. The firmware logic is exact; temperatures are a generic model.</li>
   <li><b>Test lab:</b> compares two runs over every test condition. <i>Regression</i>: upload a new main board .elf and it is compared with the previous firmware automatically (about 3 min the first time; cached results are instant). <i>What-if fixes</i>: minimum compressor off-time, DCVal2 hysteresis, one compressor on battery, applied as a layer between firmware and panel, to test a fix before it is built. <i>My test scenarios</i>: your own timeline ("60 s mains off, 300 s fan fails, …"), also used in the Fault report.</li>
   <li><b>Debug:</b> live firmware variables (sys struct, Modbus registers, other globals) read from the emulated MCU memory using the .elf debug info; chart, pause on change, write a value.</li>
   <li><b>Real firmware:</b> the P2C34 machine code runs instruction by instruction on an ARM Cortex-M0+ emulator in the browser (StartMainTask, StartTaskSlave, CheckIssues, ProcessTemperatureLogic, ProcessScenarioLogic, remote commands). The logic was not rewritten; it gives exactly the same result as the desktop Unicorn emulator in 51 test conditions.</li>

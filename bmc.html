@@ -51,7 +51,7 @@ main{padding:14px max(2vw,14px);max-width:1760px;margin:auto}
  <select id="speed" aria-label="Speed"><option value="1">1× real time</option><option value="5">5×</option><option value="10" selected>10×</option><option value="30">30×</option><option value="60">60×</option><option value="0">Max</option></select>
  <button class="hb" id="stepbtn">+1 s</button><button class="hb" id="resetbtn">Reset</button><button class="hb" id="brkbtn">Reset MCB</button>
  <span class="sub" id="ratio"></span>
- <select id="panelSel" aria-label="Panel"><option value="index.html">Panel: Refer System 2.0</option><option value="bmc.html">Panel: BMC · 2 compressor</option><option value="newpanel.html">+ New panel request</option></select>
+ <select id="panelSel" aria-label="Panel"><option value="index.html">Panel: Refer System 2.0</option><option value="bmc.html">Panel: BMC · 2 compressor</option><option value="newpanel.html">+ Add new panel</option></select>
 </header>
 <nav id="nav">
  <button class="on" data-tab="wiring">Wiring view</button><button data-tab="live">Panels</button><button data-tab="report">Fault report</button><button data-tab="lab">Test lab</button><button data-tab="debug">Debug</button>
@@ -282,6 +282,7 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
 <section id="tab-help" class="hidden"><div class="card help">
  <h2>What this simulator does</h2>
  <ul>
+  <li><b>+ Add new panel (Panel builder):</b> describe another panel on the same RC main + UI board (what each relay switches, what each DI is, where the sensors are, supply, inverter, battery), upload its .elf and open it in a simulator with Wiring view, Panels, Fault report, Test lab and Debug. The firmware logic is exact; temperatures are a generic model.</li>
   <li><b>Test lab:</b> compares two runs over every test condition. <i>Regression</i>: upload a new main board .elf and it is compared with the previous firmware automatically (about 3 min the first time; cached results are instant). <i>What-if fixes</i>: minimum compressor off-time, DCVal2 hysteresis, one compressor on battery, applied as a layer between firmware and panel, to test a fix before it is built. <i>My test scenarios</i>: your own timeline ("60 s mains off, 300 s fan fails, …"), also used in the Fault report.</li>
   <li><b>Debug:</b> live firmware variables (sys struct, Modbus registers, other globals) read from the emulated MCU memory using the .elf debug info; chart, pause on change, write a value.</li>
   <li><b>Real firmware:</b> RC_Main_Firmware_R3_NO_IOT_USB_V6 and RC_UI_Firmware_R3_USB_SYNC_V6 run instruction by instruction on two ARM Cortex-M0+ emulators in the browser (StartMainTask, StartTaskSlave, CheckIssues, ProcessTemperatureLogic, ProcessScenarioLogic). The logic is not rewritten.</li>

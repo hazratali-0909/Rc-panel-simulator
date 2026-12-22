@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RC Panel Simulator · custom panel</title>
+<style>
+/* VOICE: an engineer's bench instrument - calm, exact, readable at a glance
+   IDEA: the controller's own HMI panel: inputs on the left, firmware in the middle, the power panel on the right
+   PICTURE: live relay bank + power chain lit like panel lamps, with trend charts below
+   COLOUR and TYPE: steel ground, deep panel navy header, signal green ON, amber warn, red fail; IBM Plex Sans + Plex Mono
+   LAYOUT: three working columns that stack on narrow screens; charts full width */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f3,#0f1318);--card:light-dark(#fff,#171c23);--ink:light-dark(#18202b,#e6eaf0);--mute:light-dark(#5f6b7a,#9aa6b5);
+--line:light-dark(#dde1e7,#2a313b);--acc:light-dark(#1d5bbf,#6aa1ff);--accbg:light-dark(#eaf1fc,#16243a);--ok:light-dark(#17803d,#4ccb7a);--okbg:light-dark(#e5f4ea,#13281b);
+--wr:light-dark(#a86a06,#f2b347);--wrbg:light-dark(#fcf1dc,#2c2413);--bad:light-dark(#bf2f24,#ff7b6e);--badbg:light-dark(#fbe7e4,#311815);--off:light-dark(#c6ccd5,#3a424d);--head:#101826}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,input,select{font:inherit;color:inherit}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+
+
+header{background:var(--head);color:#fff;padding:12px max(2vw,14px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:17px;font-weight:700}header .sub{color:#9fb0c8;font-size:12.5px}
+.sp{flex:1}.clock{font:600 20px "IBM Plex Mono",monospace}
+.hb{background:#243149;border:1px solid #344462;color:#fff;border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer}
+.hb.go{background:#17803d;border-color:#17803d}.hb.stop{background:#bf2f24;border-color:#bf2f24}
+header select{background:#243149;border:1px solid #344462;color:#fff;border-radius:8px;padding:8px;min-height:40px}
+nav{display:flex;gap:2px;padding:0 max(2vw,14px);background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{flex:none;border:0;background:none;padding:12px 14px;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+main{padding:14px max(2vw,14px);max-width:1760px;margin:auto}
+#load{padding:40px;text-align:center;color:var(--mute)}#load b{color:var(--ink)}
+#panelSel{max-width:220px}
+.chooser{position:fixed;inset:0;background:rgba(10,16,26,.62);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.chooser .in{background:var(--card);color:var(--ink);border-radius:14px;max-width:760px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.chooser h2{margin:0 0 4px;font-size:22px}.chooser .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+.chooser button{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:14px;cursor:pointer;min-height:120px}
+.chooser button:hover,.chooser button:focus-visible{border-color:var(--acc);outline:none}.chooser b{display:block;font-size:17px;margin-bottom:4px}.chooser span{color:var(--mute);font-size:13px}
+
+
+.cols{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:1250px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@media(max-width:780px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:12px}
+.card h2{font-size:13px;margin:0 0 10px;color:var(--mute);font-weight:600}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}.lbl{flex:1;min-width:120px}
+.mute{color:var(--mute);font-size:12.5px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:7px 12px;cursor:pointer;color:var(--mute);min-height:36px}
+.seg button.on{background:var(--acc);color:#fff}.seg button.on.r{background:var(--bad)}.seg button.on.g{background:var(--ok)}
+input[type=range]{flex:1;min-width:110px;accent-color:var(--acc)}
+.num{width:78px;padding:6px 7px;border:1px solid var(--line);border-radius:7px;background:var(--card);text-align:right;font-size:14px}
+select.sm{padding:5px;border:1px solid var(--line);border-radius:7px;background:var(--card)}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--accbg);color:var(--acc);white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.bad{background:var(--badbg);color:var(--bad)}.chip.wr{background:var(--wrbg);color:var(--wr)}
+table{width:100%;border-collapse:collapse}td,th{padding:5px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
+.tile{border-radius:11px;padding:11px 13px;background:var(--accbg)}.tile .k{font-size:12px;color:var(--mute)}.tile .v{font-size:clamp(17px,2vw,22px);font-weight:700;margin-top:2px}
+.tile.bad{background:var(--badbg)}.tile.bad .v{color:var(--bad)}.tile.ok{background:var(--okbg)}.tile.ok .v{color:var(--ok)}
+.relays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rl{border:1px solid var(--line);border-radius:10px;padding:8px 9px;position:relative;background:var(--card)}
+.rl.on{border-color:var(--ok);background:var(--okbg)}.rl b{font-size:15px}
+.lamp{position:absolute;right:9px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--off)}.rl.on .lamp{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.rl .ld{font-size:12px;color:var(--mute);min-height:32px}
+.bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}.bar div{height:100%;background:var(--acc)}.bar.hot div{background:var(--bad)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.node{border:1px solid var(--line);border-radius:9px;padding:6px 9px;text-align:center;min-width:80px;background:var(--card)}
+.node .nm{font-size:11px;color:var(--mute)}.node .st{font-weight:700;font-size:13px;white-space:nowrap}
+.node.ok{border-color:var(--ok);background:var(--okbg)}.node.bad{border-color:var(--bad);background:var(--badbg)}.node.wr{border-color:var(--wr);background:var(--wrbg)}
+.ar{color:var(--mute)}
+.fault{border-radius:10px;padding:9px 11px;margin-bottom:8px;border-left:4px solid}
+.fault.FAIL{background:var(--badbg);border-color:var(--bad)}.fault.WARN{background:var(--wrbg);border-color:var(--wr)}.fault.INFO{background:var(--accbg);border-color:var(--acc)}
+.fault .ft{font-weight:700}.fault .fx{font-size:12.5px;margin-top:3px}.fault.old{opacity:.55}
+.evlog{max-height:300px;overflow:auto;font:12px/1.5 "IBM Plex Mono",monospace}.evlog div{border-bottom:1px dotted var(--line)}
+.evlog .warn{color:var(--wr)}.evlog .fail{color:var(--bad);font-weight:600}
+.charts{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}@media(max-width:900px){.charts{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;height:260px}.fig canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 13px;font-weight:600;cursor:pointer;min-height:38px}
+.btn.gh{background:var(--card);color:var(--acc);border:1px solid var(--acc)}.btn.sm{padding:4px 9px;min-height:32px;font-weight:500}
+.chk{display:flex;align-items:center;gap:7px;margin:4px 0}.chk input{width:18px;height:18px}
+.hidden{display:none!important}
+.pill{padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:700}.pill.FAIL{background:var(--badbg);color:var(--bad)}.pill.WARN{background:var(--wrbg);color:var(--wr)}.pill.INFO{background:var(--accbg);color:var(--acc)}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.prog div{height:100%;width:0;background:var(--acc)}
+.scroll{overflow-x:auto}code{background:var(--accbg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px;font:12px "IBM Plex Mono",monospace}
+.help li,.help p{font-size:15px;line-height:1.6;max-width:75ch}
+
+
+.wbar{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-bottom:12px}
+.wbar .tile{min-width:170px}.wbar .ctl{display:flex;flex-direction:column;gap:6px;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:8px 12px}
+.wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:12px;align-items:start}@media(max-width:1100px){.wgrid{grid-template-columns:minmax(0,1fr)}}
+.dwg{overflow:auto;background:#fbfbf8;border:1px solid var(--line);border-radius:12px}
+.dwg svg{display:block;width:100%;min-width:980px;height:auto}
+.dwg .paper{fill:#fbfbf8}.dwg text{font-family:"IBM Plex Sans",sans-serif;fill:#222}
+.dwg .h1{font-size:20px;font-weight:700}.dwg .sec{font-size:11.5px;fill:#555;font-weight:600;letter-spacing:.3px}.dwg .lg{font-size:11px;fill:#444}
+.dwg .w{fill:none;stroke-width:2.6;stroke-linejoin:round;transition:stroke .2s}
+.dwg .w.L2{stroke:#e0a800}.dwg .w.L3{stroke:#1e5bd6}.dwg .w.L{stroke:#d32f2f}.dwg .w.N{stroke:#1d1d1d}.dwg .w.S{stroke:#7e45c9}.dwg .w.R{stroke:#e07b16}.dwg .w.Y{stroke:#f2b705}.dwg .w.D{stroke:#d32f2f}
+.dwg .w.dead{stroke:#c4c8cf}
+.dwg .w.flow{stroke-dasharray:9 6;animation:flow 0.9s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-15}}
+.dwg .fl{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0.1 14;opacity:0;pointer-events:none;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.55))}
+.dwg .whit{fill:none;stroke:transparent;stroke-width:11;pointer-events:stroke;cursor:help}.dwg .w.hov{stroke-width:5}
+.dwg .fl.on{opacity:1;animation:fdot .7s linear infinite}.dwg .fl.on.slow{stroke-width:2.6;animation-duration:1.8s}.dwg .fl.on.rev{animation-direction:reverse}
+@keyframes fdot{to{stroke-dashoffset:-14.1}}
+@media (prefers-reduced-motion:reduce){.dwg .fl.on{animation:none}}
+.dwg .bx{fill:#eef0f2;stroke:#8a9099;stroke-width:1.2}.dwg .dash .bx{stroke-dasharray:5 4;fill:#fff}
+.dwg .bx.ok{fill:#e3f4e8;stroke:#17803d;stroke-width:1.8}.dwg .bx.wr{fill:#fdf0d6;stroke:#c98a0a;stroke-width:1.8}.dwg .bx.bad{fill:#fbe3df;stroke:#bf2f24;stroke-width:1.8}
+.dwg .bt{font-size:13px;font-weight:700;text-anchor:middle}.dwg .bs{font-size:10.5px;fill:#555;text-anchor:middle}
+.dwg .st{font-size:10.5px;font-weight:700;text-anchor:middle;fill:#17325c;font-family:"IBM Plex Mono",monospace}.dwg .st.warnt{fill:#bf2f24}
+.dwg .pl{font-size:10.5px;text-anchor:middle;fill:#333;font-family:"IBM Plex Mono",monospace}
+.dwg .tp{fill:#fff;stroke:#555;stroke-width:1.2}
+.dwg .ct{stroke:#999;stroke-width:3;stroke-linecap:round}.dwg .ct.closed{stroke:#17803d}.dwg .ct.open{stroke:#bf2f24}
+.dwg .tag{fill:#fff;stroke:#e07b16;stroke-dasharray:4 3}
+.dwg .term{fill:#7cb342;stroke:#fff;stroke-width:1.5;cursor:pointer}.dwg .term.on{fill:#2e7d32}.dwg .term.sig{fill:#5b8f2a}.dwg .term.ry{fill:#e07b16}.dwg .term.hot{fill:#bf2f24}.dwg .term.dc{fill:#c0392b}.dwg .term.acl{fill:#c0392b}.dwg .term.acn{fill:#333}
+.dwg .rx{fill:#fff;stroke:#7e45c9;stroke-width:2}
+.dwg .tl{font-size:10px;text-anchor:middle;fill:#fff;font-family:"IBM Plex Mono",monospace;pointer-events:none}
+.dwg .led{fill:#c4c8cf;stroke:#888;cursor:pointer}.dwg .led.on{fill:#2ecc71;stroke:#17803d}.dwg .led.forced{stroke:#c98a0a;stroke-width:2.5}
+.dwg .cmp{cursor:pointer}.dwg .cmp:hover .bx,.dwg .cmp:focus .bx{stroke:#1d5bbf;stroke-width:2.4}.dwg .cmp.sel .bx{stroke:#1d5bbf;stroke-width:3}.dwg .cmp:focus{outline:none}
+.lcd{background:#2f6f3a;background:linear-gradient(#3b8a46,#2c6a36);border:6px solid #1c2a20;border-radius:8px;padding:8px 10px;font:600 17px/1.25 "IBM Plex Mono",monospace;color:#0c1d0f;letter-spacing:1.5px;white-space:pre;overflow-x:auto}
+.lcd.off{background:#2a3a2c;color:#2a3a2c}.lcd .cc{display:inline-block;width:.6em;height:1em;vertical-align:-2px}.lcd .cc rect{fill:#0c1d0f}
+.ubtns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 6px}
+.ub{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:6px 2px;cursor:pointer;font-weight:700;display:flex;flex-direction:column;align-items:center;min-height:48px}
+.ub small{font-weight:500;font-size:11px;color:var(--mute)}.ub.pw{border-color:var(--bad)}.ub:active,.ub.dn{background:var(--accbg)}
+.sp{flex:1}
+.ins h3{margin:0 0 4px;font-size:16px}.ins .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13.5px;margin:8px 0}.ins .kv b{font-variant-numeric:tabular-nums}
+.ins .ds{background:var(--accbg);border-radius:8px;padding:8px 10px;font-size:12.5px;margin-top:8px}
+
+.kpi{border-radius:12px;padding:10px 14px;border:1px solid var(--line);background:var(--card);min-width:180px}.kpi .l{font-size:12px;color:var(--mute)}.kpi .v{font-size:20px;font-weight:700}
+.kpi.ok{background:var(--okbg)}.kpi.ok .v{color:var(--ok)}.kpi.wr{background:var(--wrbg)}.kpi.wr .v{color:var(--wr)}.kpi.bad{background:var(--badbg)}.kpi.bad .v{color:var(--bad)}
+#dwg{width:100%;min-width:900px;height:auto;display:block}
+#dwg .wg rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}#dwg .wg{cursor:pointer}
+#dwg .wg.on rect{fill:var(--okbg);stroke:var(--ok)}#dwg .wg.warn rect{fill:var(--wrbg);stroke:var(--wr)}#dwg .wg.bad rect{fill:var(--badbg);stroke:var(--bad)}
+#dwg .wt{font:600 12.5px "IBM Plex Sans",system-ui,sans-serif;fill:var(--ink)}#dwg .ws{font:11px "IBM Plex Sans",system-ui,sans-serif;fill:var(--mute)}
+#dwg .wv{font:600 11.5px "IBM Plex Mono",monospace;fill:var(--ink)}#dwg .sec{font:600 12px "IBM Plex Sans",sans-serif;fill:var(--mute);letter-spacing:1px}
+#dwg .board{fill:var(--accbg);stroke:var(--acc);stroke-width:1.5}#dwg .board.run{fill:var(--okbg);stroke:var(--ok)}#dwg .bt{font:700 16px "IBM Plex Sans",sans-serif;fill:var(--ink)}
+#dwg .term{fill:#6f9a3a;stroke:#3f6a1a}#dwg .term.ana{fill:#4d7d2a}#dwg .term.rel{fill:#7a8b99;stroke:#4d5d6b}#dwg .term.hi{fill:#2f9e4f}#dwg .term.rel.hi{fill:#d9822b;stroke:#a35a12}
+#dwg .tt{font:600 11px "IBM Plex Mono",monospace;fill:#fff}
+#dwg .wire{stroke:var(--line);stroke-width:2}#dwg .wire.live{stroke:#d33b2c}#dwg .wire.dc{stroke:#d33b2c;stroke-dasharray:6 4}#dwg .wire.sig{stroke:#7b3fbf}#dwg .wire.out{stroke:#e07b16;stroke-width:2.5}
+#events{max-height:320px;overflow:auto;font-size:12.5px}#events .ev{border-bottom:1px dotted var(--line);padding:1px 0}#events .warn{color:var(--wr)}#events .fail{color:var(--bad);font-weight:600}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f172a"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<header>
+ <div><h1 id="title">RC Panel Simulator · custom panel</h1>
+  <div class="sub">Panel builder · real firmware <b id="fwname">…</b> on an ARM CPU emulator · RC_Main_Board_V3 + RC_UI_Board_V2</div></div>
+ <div class="sp"></div>
+ <div class="clock" id="clock">00:00:00</div>
+ <button class="hb go" id="runbtn">▶ Run</button>
+ <select id="speed" aria-label="Speed"><option value="1">1× real time</option><option value="5">5×</option><option value="10" selected>10×</option><option value="30">30×</option><option value="60">60×</option><option value="0">Max</option></select>
+ <button class="hb" id="stepbtn">+1 s</button><button class="hb" id="resetbtn">Reset</button><button class="hb" id="brkbtn">Reset protections</button>
+ <span class="sub" id="ratio"></span>
+ <select id="panelSel" aria-label="Panel"><option value="custom.html">Panel: custom (this one)</option><option value="index.html">Panel: Refer System 2.0</option><option value="bmc.html">Panel: BMC · 2 compressor</option><option value="newpanel.html">+ Add new panel</option></select>
+</header>
+<nav id="nav">
+ <button class="on" data-tab="wiring">Wiring view</button><button data-tab="live">Panels</button><button data-tab="report">Fault report</button><button data-tab="lab">Test lab</button><button data-tab="debug">Debug</button><button data-tab="setup">Panel setup</button>
+</nav>
+<main>
+<div id="load">Loading <b id="loadmsg">…</b></div>
+<div id="err" class="mute" style="color:var(--bad)"></div>
+<div id="app" class="hidden">
+<section id="tab-wiring">
+ <div class="row" style="margin:0 0 12px"><div class="kpi" id="wScenCard"><div class="l">Firmware scenario</div><div class="v" id="wScen">…</div></div><div class="kpi" id="wIssCard"><div class="l">Issue</div><div class="v" id="wIss">…</div></div>
+  <div class="card" style="margin:0;flex:1"><div class="mute" id="wInfo"></div><label class="chk" style="margin-top:6px"><input type="checkbox" id="uiEmu"> Run the UI board firmware (LCD, buttons, Modbus master)</label></div></div>
+ <div class="card"><div class="scroll"><svg id="dwg" xmlns="http://www.w3.org/2000/svg"></svg></div><p class="mute" style="margin:6px 0 0">Green = closed / running, orange = relay output ON, red = fault. Generic model made from the Panel builder settings.</p></div>
+ <div class="row" style="align-items:flex-start;gap:14px">
+  <div class="card hidden" id="lcdCard" style="flex:0 0 auto"><h2>UI board LCD</h2><div class="lcd" id="lcd"></div></div>
+  <div class="card" style="flex:1"><h2>Active faults</h2><div id="wFaults"></div></div>
+  <div class="card" style="flex:2;min-width:320px"><h2>Events</h2><div id="events"></div></div>
+ </div>
+</section>
+<section id="tab-live" class="hidden"><div id="liveBody" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px"></div></section>
+<section id="tab-report" class="hidden">
+ <div class="card"><h2>Fault report: what happens in each condition</h2>
+  <p class="mute">Conditions made from this panel's settings (mains fail, each switch, each sensor, each fan…) plus your own test scenarios. Each runs the real firmware in a fresh simulation.</p>
+  <div class="row"><button class="btn" id="repRun">▶ Run all conditions</button><button class="btn gh" id="repCopy">Copy report (text)</button><span class="mute" id="repState"></span></div>
+  <div class="prog"><div id="repBar"></div></div>
+  <div class="scroll"><table style="margin-top:10px;min-width:760px"><thead><tr><th style="width:24%">Condition</th><th style="width:22%">What the firmware did</th><th>Faults</th><th style="width:15%">Numbers</th></tr></thead><tbody id="repBody"></tbody></table></div>
+ </div>
+</section>
+<section id="tab-lab" class="hidden"></section>
+<section id="tab-debug" class="hidden"></section>
+<section id="tab-setup" class="hidden"><div id="setupBody"></div></section>
+</div>
+</main>
+<script src="config.js"></script><script src="vendor/supabase.js"></script><script src="sb.js"></script>
+<script src="vendor/chart.umd.js"></script>
+<script src="armcpu.js"></script><script src="dwarf.js"></script><script src="fwemu.js"></script><script src="fixes.js"></script><script src="uiemu.js"></script>
+<script src="plant_gen.js"></script><script src="scenarios_gen.js"></script><script src="wiring_gen.js"></script><script src="panelstore.js"></script>
+<script>globalThis.PANEL = { page: "custom.html" };</script><script src="panelsel.js"></script>
+<script src="custom.js"></script>
+</body>
+</html>

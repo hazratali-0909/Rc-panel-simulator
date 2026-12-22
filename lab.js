@@ -7,8 +7,8 @@
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
   let fixCfg = Object.assign({}, Fix.DEF, ls.get(KEY + '_fix', {})), fixLive = ls.get(KEY + '_fixlive', false), mine = ls.get(KEY + '_scen', []), auto = ls.get(KEY + '_auto', true);
   let editing = null, busy = false, cancel = false, lastCmp = null, prevImg = null, prevName = '';
-  const FIXES = Object.entries(Fix.INFO).filter(([, f]) => !f.panel || f.panel === A.PANEL.id);
-  if (!BMC) fixCfg.onecomp = false; else fixCfg.hyst = false;
+  const FIXES = Object.entries(Fix.INFO).filter(([k, f]) => P.FIX_PANEL ? P.FIX_PANEL[k] : (!f.panel || f.panel === A.PANEL.id));
+  if (P.FIX_PANEL) { for (const k of ['minoff', 'hyst', 'onecomp']) if (!P.FIX_PANEL[k]) fixCfg[k] = false; } else if (!BMC) fixCfg.onecomp = false; else fixCfg.hyst = false;
 
   /* ---------- actions a test step can do ---------- */
   const ONOFF = [[true, 'ON'], [false, 'OFF']], ONOFF1 = [[1, 'ON'], [0, 'OFF']];
@@ -26,7 +26,7 @@
     for (const [k, n] of Object.entries(P.FAULT_INJ)) c.push({ k: 'finj.' + k, t: 'Fault: ' + n, o: [[true, 'starts'], [false, 'cleared']] });
     return c;
   }
-  const CAT = catalog(), catOf = k => CAT.find(c => c.k === k);
+  const CAT = P.CATALOG ? P.CATALOG() : catalog(), catOf = k => CAT.find(c => c.k === k);
   function stepLabel(st) {
     const c = catOf(st.k); if (!c) return st.k + ' = ' + st.v;
     if (c.o) { const o = c.o.find(x => x[0] === st.v); return c.t + ' ' + (o ? o[1] : st.v); }
@@ -148,7 +148,7 @@
   }
   async function loadPrev() {
     const r = await A.FWDB.get('main_prev'); prevImg = null; prevName = '';
-    if (r && r.buf) try { const need = BMC ? FwEmu.NEEDED.filter(n => n !== 'RemoteCmd_OnMessage') : FwEmu.NEEDED; prevImg = FwEmu.parseElf(r.buf, need); prevImg.name = prevName = r.name.replace(/\.elf$/i, ''); } catch (e) { prevImg = null; }
+    if (r && r.buf) try { const need = A.PANEL.need || (BMC ? FwEmu.NEEDED.filter(n => n !== 'RemoteCmd_OnMessage') : FwEmu.NEEDED); prevImg = FwEmu.parseElf(r.buf, need); prevImg.name = prevName = r.name.replace(/\.elf$/i, ''); } catch (e) { prevImg = null; }
   }
 
   /* ---------- what-if fixes card ---------- */
@@ -157,7 +157,7 @@
     const par = { minoff: () => `Off-time ${num('minoff_s', 's')}${BMC ? ` · stagger between compressors ${num('stagger_s', 's')}` : ''}`, hyst: () => `Delay ${num('hyst_delay', 's')} · clear above ${num('hyst_reset', 'V')} <span class="mute">(DCVal2 is read from the firmware)</span>`, onecomp: () => '' };
     $('#fxList').innerHTML = FIXES.map(([k, f]) => `<div style="border-top:1px solid var(--line);padding:8px 0"><label class="chk"><input type="checkbox" data-fx="${k}"${fixCfg[k] ? ' checked' : ''}><b>${esc(f.t)}</b></label>
       <div class="mute" style="margin-left:25px">${esc(f.d)}</div><div style="margin-left:25px">${par[k]()}</div><div style="margin-left:25px;font-size:12.5px">Tests: ${esc(f.fixes)}</div></div>`).join('') +
-      `<div class="mute" style="font-size:12.5px;margin-top:4px">${BMC ? 'DCVal2 hysteresis is for the Refer panel (the BMC panel does not measure the 72 V battery).' : 'One-compressor-on-battery is for the BMC panel (the Refer panel has one compressor).'}</div>`;
+      (P.FIX_PANEL ? '' : `<div class="mute" style="font-size:12.5px;margin-top:4px">${BMC ? 'DCVal2 hysteresis is for the Refer panel (the BMC panel does not measure the 72 V battery).' : 'One-compressor-on-battery is for the BMC panel (the Refer panel has one compressor).'}</div>`);
     document.querySelectorAll('[data-fx]').forEach(x => x.onchange = () => { fixCfg[x.dataset.fx] = x.checked; saveFix(); });
     document.querySelectorAll('[data-fxp]').forEach(x => x.onchange = () => { const v = +x.value; if (isFinite(v) && v >= 0) { fixCfg[x.dataset.fxp] = v; saveFix(); } else x.value = fixCfg[x.dataset.fxp]; });
     $('#fxLive').checked = fixLive;
@@ -214,7 +214,7 @@
   }
   const blank = () => ({ id: Date.now().toString(36), name: '', dur: 900, steps: [] });
   function example() {
-    const fan = BMC ? 'finj.fan1_fail' : 'finj.cond_fan_fail';
+    const fan = BMC ? 'finj.fan1_fail' : P.FAULT_INJ.cond_fan_fail ? 'finj.cond_fan_fail' : 'finj.' + (Object.keys(P.FAULT_INJ).find(k => /^load/.test(k)) || Object.keys(P.FAULT_INJ)[0]);
     return { id: Date.now().toString(36), name: 'Mains off 60 s, fan fails 300 s, mains back 600 s', dur: 1200, steps: [{ t: 60, k: 'ui.mains_on', v: false }, { t: 300, k: fan, v: true }, { t: 600, k: 'ui.mains_on', v: true }] };
   }
 

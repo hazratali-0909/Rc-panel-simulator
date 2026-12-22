@@ -70,18 +70,24 @@
 
   /* shared "new panel" requests: table panel_requests + files in bucket folder requests/ */
   const db = {
+    async get(id) { await ready; const { data, error } = await client.from('panel_requests').select('id,data').eq('id', id).maybeSingle(); if (error) throw error; return data ? data.data : null; },
     async list() { await ready; const { data, error } = await client.from('panel_requests').select('id,data,updated_at,updated_by').order('updated_at', { ascending: false }); if (error) throw error; return data.map(r => ({ id: r.id, d: r.data })); },
     async save(id, doc) { await ready; const { error } = await client.from('panel_requests').upsert({ id, data: doc, updated_at: new Date().toISOString(), updated_by: user && user.email }); if (error) throw error; },
     subscribe(cb) { return client.channel('panel_requests').on('postgres_changes', { event: '*', schema: 'public', table: 'panel_requests' }, () => cb()).subscribe(); },
   };
+  async function download(path) {
+    await ready; const { data, error } = await client.storage.from(BUCKET).download(path);
+    if (error) throw new Error(path.split('/').pop() + ': ' + (error.message || error)); return await data.arrayBuffer();
+  }
   const assets = {
     async upload(f, reqId) {
       await ready; const path = `requests/${reqId || 'misc'}/${Date.now().toString(36)}_${f.name.replace(/[^\w.\-]+/g, '_')}`;
-      const { error } = await client.storage.from(BUCKET).upload(path, f, { contentType: f.type || 'application/octet-stream', upsert: false });
+      const body = typeof Blob !== 'undefined' && f instanceof Blob ? await f.arrayBuffer() : f;
+      const { error } = await client.storage.from(BUCKET).upload(path, body, { contentType: f.type || 'application/octet-stream', upsert: false });
       if (error) throw error; return { id: path, sizeBytes: f.size, contentType: f.type };
     },
   };
-  globalThis.SB = { client, ready, isPrivate, getJson, db, assets, get user() { return user; } };
+  globalThis.SB = { client, ready, isPrivate, getJson, db, assets, download, get user() { return user; } };
 
   /* installable app (phone home screen / desktop) */
   if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
