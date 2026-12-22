@@ -94,7 +94,7 @@
     s += box('p1', 940, 642, 116, 42, 'Pressure sensor', '', '', 'below') + `<text class="pl" x="975" y="636">2</text><text class="pl" x="1015" y="702">1</text>`;
     // supply terminals + converter
     s += strip(38, 817, ['GND', 'V+', 'V+'], 44.33, 'pw') + strip(203, 817, ['12V', 'GND', '72V', 'GND'], 43.75, 'bt') + `<text class="lg" x="310" y="878">72V not used</text>`;
-    s += box('bsw', 150, 724, 112, 44, 'SW1 power', 'main board', '', 'below') + `<line id="ct_bsw" class="ct" x1="236" y1="736" x2="254" y2="736"/>`;
+    /* SW1 box removed from the drawing (22 Dec); SW1 is still switched from the wiring card, Panels tab and Inspector */
     s += box('hlk', 145, 932, 134, 48, 'AC-DC Convt.', '230 V AC → 12 V DC', '', 'below') + `<text class="pl" x="204" y="925">+</text><text class="pl" x="135" y="950">−</text><text class="sec" x="20" y="1000">CONTROL SUPPLY</text>`;
     // controller AC + loads
     s += `<text class="sec" x="432" y="806">CONTROLLER AC</text>` + strip(432, 817, ['AC\nIN', 'N\neu', 'N', 'R1', 'N', 'R2', 'N', 'R3', 'N', 'R4', 'N', 'R5', 'N', 'R6', 'N', 'R7', 'N', 'R8', 'N', 'CO\nIN', 'CO\nOut'], 44.19, 'ac');
@@ -199,8 +199,6 @@
     [['an1', 5], ['an9', 4], ['an11', 3], ['an13', 2], ['an15', 1]].forEach(([id, i]) => setT(id, s.temps[i] > -900, 'sig'));
     setT('an7', s.press[1] !== null, 'sig');
     setBox('hlk', s.conv_ok ? 'ok' : 'bad', s.conv_ok ? (s.ctrl_on ? `12 V · ${s.I12.toFixed(2)} A` : '12 V · no load') : 'OFF');
-    { const on = s.ui.board_sw !== 0; setBox('bsw', on ? (s.ctrl_on ? 'ok' : '') : 'wr', on ? (s.ctrl_on ? 'ON · board running' : 'ON · no 12 V') : 'OFF · board off');
-      contact('ct_bsw', on, 0, 12); }
     setT('pw1', s.ctrl_on, 'dc'); setT('pw2', s.ctrl_on, 'dc'); setT('bt0', s.ctrl_on, 'dc');
     setT('ac0', bus, 'acl'); setT('ac1', bus, 'acn'); setT('ac20', bus, 'acl');
     lk.forEach((k, i) => {
