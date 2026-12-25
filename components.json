@@ -138,21 +138,47 @@
   }
  },
  "li_batt": {
-  "label": "Li battery 72 V",
-  "V_full": {
-   "v": 82,
+  "label": "Li battery 76.8 V 100 Ah (24S LiFePO4)",
+  "V_nominal": {
+   "v": 76.8,
    "unit": "V",
-   "src": "assumed"
+   "src": "Vishal 25 Dec: 76.8 V 100 Ah pack; 24S LiFePO4 typical values (check the battery datasheet)",
+   "help": "3.2 V per cell × 24"
+  },
+  "V_charge": {
+   "v": 87.6,
+   "unit": "V",
+   "src": "Vishal 25 Dec: 76.8 V 100 Ah pack; 24S LiFePO4 typical values (check the battery datasheet)",
+   "help": "Charging (absorption) voltage, 3.65 V per cell"
+  },
+  "V_full": {
+   "v": 82.8,
+   "unit": "V",
+   "src": "Vishal 25 Dec: 76.8 V 100 Ah pack; 24S LiFePO4 typical values (check the battery datasheet)",
+   "help": "Rested, 100 % charged (3.45 V per cell)"
+  },
+  "V_low": {
+   "v": 67.2,
+   "unit": "V",
+   "src": "Vishal 25 Dec: 76.8 V 100 Ah pack; 24S LiFePO4 typical values (check the battery datasheet)",
+   "help": "Recommended lowest voltage in use (2.8 V per cell); set inverter low cut / DCVal2 near this"
   },
   "V_empty": {
-   "v": 64,
+   "v": 60.0,
    "unit": "V",
-   "src": "assumed"
+   "src": "Vishal 25 Dec: 76.8 V 100 Ah pack; 24S LiFePO4 typical values (check the battery datasheet)",
+   "help": "0 %: BMS cuts off (2.5 V per cell)"
   },
   "capacity_Ah": {
    "v": 100,
    "unit": "Ah",
-   "src": "assumed"
+   "src": "Vishal 25 Dec"
+  },
+  "charge_A": {
+   "v": 20,
+   "unit": "A",
+   "src": "assumed",
+   "help": "Charging current from the inverter charger when mains is present"
   },
   "R_internal": {
    "v": 0.08,

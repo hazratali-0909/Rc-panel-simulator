@@ -106,7 +106,7 @@ function render() {
   seg('mains', u.mains_on ? 1 : 0, v => act(() => u.mains_on = v === '1'), { 1: 'g', 0: 'r' });
   if ($('#boardsw')) seg('boardsw', u.board_sw !== 0 ? 1 : 0, v => act(() => u.board_sw = +v), { 1: 'g', 0: 'r' });
   if (editing !== 'mainsV') { $('#mainsV').value = u.mains_V; $('#mainsVv').textContent = u.mains_V + ' V'; }
-  if ($('#liV') && editing !== 'liV') { $('#liV').value = u.li_V_ocv; $('#liVv').textContent = u.li_V_ocv + ' V'; }
+  if ($('#liV') && editing !== 'liV') { $('#liV').value = u.li_V_ocv; $('#liVv').textContent = u.li_V_ocv.toFixed(1) + ' V' + (SIM.li_soc != null ? ` · ${SIM.li_soc.toFixed(0)} %` + (SIM.I_batt < -0.05 ? ' charging' : SIM.I_batt > 0.05 ? ' discharging' : '') : ''); }
   if ($('#carV') && editing !== 'carV') $('#carV').value = u.car_V;
   if (BMC) { seg('agtsw', u.agt_switch ? 1 : 0, v => act(() => u.agt_switch = +v), { 1: 'g' });
     $('#milkInfo').textContent = `Milk ${s.T[1].toFixed(1)} °C (${COMP.milk.volume_L.v} L tank model)` + (s.fill_t !== null && s.fill_t > 0 ? (s.milk_cooled_t !== null ? ` · reached 4 °C ${((s.milk_cooled_t - s.fill_t) / 60).toFixed(0)} min after the last fill` : ` · ${((s.t - s.fill_t) / 60).toFixed(0)} min since the last fill`) : '') + ` · ice bank ${s.T[3].toFixed(1)} °C, ice ${(s.ice * 100).toFixed(0)} %`; }
@@ -519,7 +519,7 @@ const INS = BMC ? bmcIns() : {
   li: { t: 'Battery → 72V terminal (voltage sense)', ds: ['dc_sense', 'Li battery'], live: s => { const se = s.sense || {}; const sp = s.setpoints(); const ok = Math.abs(se.errPct ?? 0) <= 0.5;
       const rows = [
       ['Battery system', se.prop ? `${se.sys} V via 72V terminal (proportional)` : (s.ui.batt_sys != 72 ? `${s.ui.batt_sys} V - external resistor OFF!` : '72 V (direct)')],
-      ['Battery open-circuit', s.ui.li_V_ocv + ' V'], ['Battery under load', s.li_V.toFixed(1) + ' V'],
+      ['Battery open-circuit', s.ui.li_V_ocv.toFixed(1) + ' V'], ['Battery charge', s.li_soc != null ? s.li_soc.toFixed(1) + ' %' : '-'], ['Battery terminal', s.li_V.toFixed(1) + ' V'], ['Battery current', (s.I_batt >= 0 ? s.I_batt.toFixed(1) + ' A out' : (-s.I_batt).toFixed(1) + ' A in (charging)')],
       ['72V terminal', s.ui.ext72 ? `External ${s.ui.ext72_k} k in series${se.rshort ? ' (SHORTED)' : se.ropen ? ' (OPEN)' : ''}` : 'Normal (direct)'],
       ['Divider', `${se.top} k / ${se.bot} k`], ['ADC pin', (se.open ?? 0).toFixed(3) + ' V' + (se.sat ? ' (SATURATED)' : '')], ['ADC raw', se.raw72 + ' / 4095']];
       if (se.prop) rows.push(
@@ -538,7 +538,7 @@ const INS = BMC ? bmcIns() : {
       return rows; },
     ctl: () => `<div class="row"><span class="lbl">Battery system</span><span class="seg" id="iSys"><button data-v="72">72 V</button><button data-v="120">120 V (+226k)</button></span></div>
       <div class="row"><span class="lbl">Open-circuit <b id="iLiv">${SIM.ui.li_V_ocv} V</b></span><input type="range" id="iLi" min="0" max="200" step="0.5" value="${SIM.ui.li_V_ocv}"></div>
-      <div class="row"><span class="lbl">Quick</span><span class="seg" id="iLiQ"><button data-v="72">72</button><button data-v="113.3">113.3</button><button data-v="120">120</button><button data-v="138.7">138.7 (38S full)</button><button data-v="146">146</button></span></div>
+      <div class="row"><span class="lbl">Quick</span><span class="seg" id="iLiQ"><button data-v="82.8">Full 82.8</button><button data-v="79">50 % 79.0</button><button data-v="77.3">20 % 77.3</button><button data-v="67.2">Low 67.2</button><button data-v="60">Empty 60</button><button data-v="120">120 V test</button></span></div>
       <div class="row"><span class="lbl">72V terminal</span><span class="seg" id="iExt"><button data-v="0">Normal</button><button data-v="1">External resistor</button></span></div>
       <div class="row"><span class="lbl">External resistor</span><input class="num" id="iRext" type="number" min="0" step="0.1" value="${SIM.ui.ext72_k}"> <span class="mute">kΩ</span></div>
       ${fiChk('rext_short')}${fiChk('rext_open')}
@@ -546,7 +546,7 @@ const INS = BMC ? bmcIns() : {
       <div class="mute">120 V mode: firmware stays at factor 34 (unchanged), it shows the battery on the 72 V scale; dashboard/server multiplies by 120/72. Factor 34 = real P2C34; changing it patches the firmware running in the simulator (test only).</div>`,
     bind: () => {
       $('#iLi').oninput = e => $('#iLiv').textContent = e.target.value + ' V'; $('#iLi').onchange = e => act(() => SIM.ui.li_V_ocv = +e.target.value);
-      segOnce('iSys', SIM.ui.batt_sys || 72, x => act(() => { SIM.ui.batt_sys = +x; if (+x === 120) { SIM.ui.ext72 = true; SIM.ui.ext72_k = 226; SIM.ui.li_V_ocv = 120; } else { SIM.ui.ext72 = false; SIM.ui.li_V_ocv = 78; }
+      segOnce('iSys', SIM.ui.batt_sys || 72, x => act(() => { SIM.ui.batt_sys = +x; if (+x === 120) { SIM.ui.ext72 = true; SIM.ui.ext72_k = 226; SIM.ui.li_V_ocv = 120; } else { SIM.ui.ext72 = false; SIM.ui.li_V_ocv = 80.4; }
         if (COMP.dc_sense.fw_factor_72.v !== 34) { COMP.dc_sense.fw_factor_72.v = 34; store.set(PANEL.compKey, JSON.stringify(COMP)); SIM.comp = COMP; } SIM.ev(`Battery system ${x} V` + (+x === 120 ? ': 226k in series with the 72V terminal, firmware factor 34' : '')); }));
       segOnce('iLiQ', '', x => act(() => SIM.ui.li_V_ocv = +x));
       segOnce('iExt', SIM.ui.ext72 ? 1 : 0, x => act(() => SIM.ui.ext72 = x === '1'));

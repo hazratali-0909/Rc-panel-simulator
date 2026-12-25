@@ -95,7 +95,7 @@
     // power / battery terminals
     s += strip(38, 817, ['GND', 'V+', 'V+'], 44.33, 'pw') + strip(203, 817, ['12V', 'GND', '72V', 'GND'], 43.75, 'bt');
     s += `<g id="rext72" class="cmp" data-k="li" style="display:none"><rect x="302" y="786" width="14" height="26" class="rx"/><text class="pl" id="rext72t" x="340" y="803">Rext</text></g>`;
-    s += box('car', 215, 740, 69, 38, 'Car batt', '', '', 'above') + box('li', 299, 740, 68, 38, 'Li batt', '72V', '', 'above');
+    s += box('car', 215, 740, 69, 38, 'Car batt', '', '', 'above') + box('li', 299, 740, 68, 38, 'Li batt', '76.8V', '', 'above');
     /* SW1 box removed from the drawing (22 Dec); SW1 is still switched from the wiring card, Panels tab and Inspector */
     s += box('hlk', 145, 932, 134, 48, 'DC-AC', 'HLK-40M12', '', 'below') + `<text class="pl" x="204" y="925">+</text><text class="pl" x="135" y="950">−</text><text class="lg" x="121" y="905">12v DC</text><text class="sec" x="20" y="1000">CONTROL SUPPLY</text>`;
     // controller AC strip + loads

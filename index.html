@@ -59,7 +59,7 @@ main{padding:14px max(2vw,14px);max-width:1760px;margin:auto}
 </nav>
 <div class="chooser hidden" id="chooser" role="dialog" aria-modal="true" aria-labelledby="chT1"><div class="in">
  <h2 id="chT1">RC Panel Simulator: which panel do you want to simulate?</h2><div class="mute">Same controller board (RC_Main_Board_V3 + RC_UI_Board_V2), different wiring and firmware. You can switch later from the Panel menu at the top.</div>
- <div class="opts"><button data-go="index.html"><b>Refer System 2.0</b><span>Single phase, 1 compressor, 72 V Li battery + inverter · firmware P2C34 + RC_UI_U3 · wiring Rev C</span></button>
+ <div class="opts"><button data-go="index.html"><b>Refer System 2.0</b><span>Single phase, 1 compressor, 76.8 V 100 Ah Li battery + inverter · firmware P2C34 + RC_UI_U3 · wiring Rev C</span></button>
  <button data-go="bmc.html"><b>BMC · 2 compressor</b><span>3-phase bulk milk cooler with ice bank, agitator, external 3φ inverter · firmware R3_NO_IOT_USB_V6 + UI USB_SYNC_V6 · wiring MR-2C-WD-01 Rev B</span></button>
  <button data-go="newpanel.html"><b>+ Add new panel</b><span>Same board, your own wiring and firmware: fill a form (relays, inputs, sensors, supply), upload the .elf and simulate it. Your saved panels are listed there too.</span></button></div>
 </div></div>
@@ -197,7 +197,7 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
    <div class="row"><span class="lbl">Mains (grid)</span><span class="seg" id="mains"><button data-v="1">ON</button><button data-v="0">OFF</button></span></div>
    <div class="row"><span class="lbl">Main board power switch (SW1)</span><span class="seg" id="boardsw"><button data-v="1">ON</button><button data-v="0">OFF</button></span></div>
    <div class="row"><span class="lbl">Mains voltage <b id="mainsVv"></b></span><input type="range" id="mainsV" min="150" max="270" step="1"></div>
-   <div class="row"><span class="lbl">Li batt 72 V (open-circuit) <b id="liVv"></b></span><input type="range" id="liV" min="0" max="134" step="0.5"></div>
+   <div class="row"><span class="lbl">Li batt 76.8 V 100 Ah (open-circuit) <b id="liVv"></b></span><input type="range" id="liV" min="0" max="140" step="0.1"></div>
    <div class="row"><span class="lbl">Car batt 12 V</span><input class="num" id="carV" type="number" step="0.1"></div>
   </div>
   <div class="card"><h2>UI board</h2>

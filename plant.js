@@ -4,6 +4,12 @@
   const FwEmu = (typeof module !== 'undefined') ? require('./fwemu.js') : G.FwEmu;
   const UiMod = (typeof module !== 'undefined') ? require('./uiemu.js') : G.UiEmuMod;
   const Fix = (typeof module !== 'undefined') ? require('./fixes.js') : G.Fix;
+  /* LiFePO4 open-circuit voltage per cell vs state of charge (typical), × 24 cells = 76.8 V pack */
+  const LFP_T = [[0, 2.50], [5, 3.00], [10, 3.15], [20, 3.22], [30, 3.25], [40, 3.27], [50, 3.29], [60, 3.30], [70, 3.31], [80, 3.33], [90, 3.35], [95, 3.38], [100, 3.45]];
+  const LFP = {
+    ocv(soc) { soc = Math.max(0, Math.min(100, soc)); for (let i = 1; i < LFP_T.length; i++) if (soc <= LFP_T[i][0]) { const [a, va] = LFP_T[i - 1], [b, vb] = LFP_T[i]; return 24 * (va + (vb - va) * (soc - a) / (b - a)); } return 24 * 3.45; },
+    soc(v) { const c = v / 24; if (c <= LFP_T[0][1]) return 0; for (let i = 1; i < LFP_T.length; i++) if (c <= LFP_T[i][1]) { const [a, va] = LFP_T[i - 1], [b, vb] = LFP_T[i]; return a + (b - a) * (c - va) / (vb - va); } return 100; },
+  };
   const SCEN = { 0: 'Standby', 1: 'Charging', 2: 'Thermal cooling', 3: 'D_Cooling', 4: 'Defrost', 5: 'Manual', 255: 'Stopped (issue)' };
   const ISSUE = { 0: 'None', 1: 'Pressure issue (DI4)', 2: 'Voltage issue (DI3)', 3: 'High temp (T5)', 4: 'Low battery (72 V)',
     5: 'T1 sensor fail / 72 V battery not detected', 6: 'T2 sensor fail', 7: 'T3 sensor fail', 8: 'T4 sensor fail', 9: 'T5 sensor fail' };
@@ -36,7 +42,7 @@
     v(dev, k) { return +this.comp[dev][k].v; }
     reset() {
       this.t = 0;
-      this.ui = { board_sw: 1, mains_on: true, mains_V: 230, door_open: false, mode_switch: 1, power: 1, physics: true, li_V_ocv: 78, car_V: this.v('car_batt', 'V'), ui_on_at_boot: 1, emulate_ui: !!this.uiImage, ext72: false, ext72_k: 120, batt_sys: 72 };
+      this.ui = { board_sw: 1, mains_on: true, mains_V: 230, door_open: false, mode_switch: 1, power: 1, physics: true, li_V_ocv: 80.4, car_V: this.v('car_batt', 'V'), ui_on_at_boot: 1, emulate_ui: !!this.uiImage, ext72: false, ext72_k: 120, batt_sys: 72 };
       this.uiEmu = null; this.btnUntil = [0, 0, 0, 0, 0, 0];
       this.force_di = { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null };
       this.force_t = { 1: null, 2: null, 3: null, 4: null, 5: null };
@@ -124,8 +130,20 @@
       for (const i in this.force_p) if (this.force_p[i] !== null) press[i] = this.force_p[i];
       let Ib = 0;
       if (src.startsWith('inverter')) Ib = VL * Iprev / Math.max(1, c.v('inverter', 'efficiency') * liOcv);
-      const liV = Math.max(0, liOcv - Ib * c.v('li_batt', 'R_internal') * (fi.batt_aged ? 3 : 1));
-      this.li_V = liV; this.I_batt = Ib; this.di = di; this.temps = temps; this.press = press;
+      const Rb = c.v('li_batt', 'R_internal') * (fi.batt_aged ? 3 : 1);
+      let liV = Math.max(0, liOcv - Ib * Rb), Ich = 0;
+      /* 76.8 V LiFePO4 pack: state of charge, discharge on the inverter, charge on mains (not for the 120 V test mode) */
+      if ((ui.batt_sys || 72) !== 120 && liOcv > 0) {
+        const B = this.bat || (this.bat = { soc: LFP.soc(liOcv), ocv: liOcv });
+        if (Math.abs(liOcv - B.ocv) > 0.001) B.soc = LFP.soc(liOcv);            // set by hand or by a test condition
+        const Ah = c.v('li_batt', 'capacity_Ah') || 100;
+        if (bypass && !fi.inverter_fail && B.soc < 100) Ich = (c.v('li_batt', 'charge_A') || 20) * Math.min(1, (100 - B.soc) / 5);
+        B.soc = Math.max(0, Math.min(100, B.soc + (Ich - Ib) * dt / 36 / Ah));
+        B.ocv = Math.round(LFP.ocv(B.soc) * 1000) / 1000; ui.li_V_ocv = B.ocv;
+        if (Ich > 0) liV = Math.min(c.v('li_batt', 'V_charge') || 87.6, B.ocv + Ich * Rb);
+        this.li_soc = B.soc;
+      } else this.li_soc = null;
+      this.li_V = liV; this.I_batt = Ib - Ich; this.di = di; this.temps = temps; this.press = press;
       this.sense = this.senseCalc(liV, ui.car_V);
       let relays;
       if (this.ctrl_on) {
