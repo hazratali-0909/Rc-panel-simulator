@@ -63,6 +63,8 @@
     const { data, error } = await client.storage.from(BUCKET).download('fw/' + name);
     if (error) {
       const m = String(error.message || error);
+      /* Supabase answers "not found" also when the rules do not allow reading: check the team list first */
+      try { const { data: role, error: e2 } = await client.rpc('sim_role'); if (!e2 && !role) throw new Error(`${user ? user.email : 'this login'} is not in the team table: ask the admin to add it (Supabase → SQL Editor → insert into public.team …)`); } catch (e) { if (/team table/.test(e.message)) throw e; }
       throw new Error(`${name}: ${/not.?found|404/i.test(m) ? 'not in Supabase bucket "' + BUCKET + '/fw/" (upload it, see README)' : /row-level|denied|403|unauthor/i.test(m) ? 'your email is not in the team table (ask the admin)' : m}`);
     }
     return JSON.parse(await data.text());
