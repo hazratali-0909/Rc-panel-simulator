@@ -181,10 +181,10 @@
    "help": "Charging current from the inverter charger when mains is present"
   },
   "R_internal": {
-   "v": 0.08,
+   "v": 0,
    "unit": "ohm",
-   "src": "assumed",
-   "help": "Causes voltage sag under compressor load"
+   "src": "Vishal 25 Dec: battery kept independent of the load (no voltage sag); low battery only when the battery itself is below DCVal2",
+   "help": "0 = stiff battery. Put a measured value here to see sag during compressor start. 'Battery aged' fault uses 0.24 ohm"
   }
  },
  "car_batt": {

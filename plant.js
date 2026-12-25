@@ -130,7 +130,7 @@
       for (const i in this.force_p) if (this.force_p[i] !== null) press[i] = this.force_p[i];
       let Ib = 0;
       if (src.startsWith('inverter')) Ib = VL * Iprev / Math.max(1, c.v('inverter', 'efficiency') * liOcv);
-      const Rb = c.v('li_batt', 'R_internal') * (fi.batt_aged ? 3 : 1);
+      const Rb = fi.batt_aged ? Math.max(0.24, 3 * c.v('li_batt', 'R_internal')) : c.v('li_batt', 'R_internal');
       let liV = Math.max(0, liOcv - Ib * Rb), Ich = 0;
       /* 76.8 V LiFePO4 pack: state of charge, discharge on the inverter, charge on mains (not for the 120 V test mode) */
       if ((ui.batt_sys || 72) !== 120 && liOcv > 0) {
@@ -338,7 +338,7 @@
       F('fi_t1noise', fi.t1_noise && this.ctrl_on, 'WARN', 'T1 reading noisy', 'Room temperature jumps up to ±3 °C: thermostat can switch the compressor on/off too often near the setpoint', 'Shielded sensor cable away from 230 V wires; RC filter on the input (O1)');
       F('fi_runcap', fi.run_cap_fail && this.comp_run, 'FAIL', 'Compressor running current too high', `Run capacitor failed: compressor draws ${(this.I['Compressor (K1 contacts)'] || 0).toFixed(1)} A (1.4× RLA) and needs ${c.v('compressor', 'V_min_start') + 15} V to start`, 'Replace the 40 µF run capacitor');
       F('fi_gas', fi.low_gas && this.comp_run, 'FAIL', 'Low refrigerant charge', `Suction ${this.P[2].toFixed(1)} bar, discharge ${this.T[5].toFixed(0)} °C, room/tank cool at about 25 % of normal speed`, 'Leak test and recharge; firmware has no low-pressure alarm on sensor 2');
-      F('fi_batt', fi.batt_aged && this.src.startsWith('inverter'), 'WARN', 'Battery aged: big voltage sag', `Open-circuit ${ui.li_V_ocv.toFixed(1)} V, under load ${this.li_V.toFixed(1)} V (3× internal resistance)`, 'Check battery health / BMS; low-battery trips earlier than expected');
+      F('fi_batt', fi.batt_aged && this.src.startsWith('inverter'), 'WARN', 'Battery aged: big voltage sag', `Open-circuit ${ui.li_V_ocv.toFixed(1)} V, under load ${this.li_V.toFixed(1)} V (aged: 0.24 ohm internal resistance)`, 'Check battery health / BMS; low-battery trips earlier than expected');
       F('fi_r1weld', fi.r1_relay_welded && !!this.emu && this.emu.relays && !this.emu.relays[0] && this.relays[0], 'FAIL', 'Board relay R1 stuck ON', 'Firmware switched R1 OFF but its contact is welded: K1 coil stays powered, compressor cannot be stopped', 'Replace relay R1 (HF46F); add snubber (O2) to reduce contact wear');
       F('chg_relay', R[8] && !this.chg_on && this.VL > 0, 'FAIL', 'Chg relay cannot switch (W1)', 'R9 (CO) contact is ON but CO IN has no supply in the wiring diagram, so the Chg relay coil never gets voltage', 'Link AC IN (L) to CO IN and wire the Chg relay between CO Out and N');
       F('r4_spare', R[3] && c.v('r4_load', 'I_run') <= 0, 'WARN', 'Firmware drives R4 but nothing is connected', "Defrost switches R4 ON, the wiring diagram marks R4 'spare'. If defrost needs a heater or hot-gas valve on R4, it is missing", 'Connect the defrost load to R4, or change the firmware');
